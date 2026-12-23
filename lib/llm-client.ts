@@ -76,9 +76,11 @@ ATURAN WAJIB:
    - Anomali: ${summary.anomalies.join(" | ") || "Tidak ada"}
    - Potensi Berulang: ${summary.recurringHints.join(" | ") || "Tidak ada"}
 7. Jika nominal transaksi atau arah (masuk/keluar) tidak jelas, set needsConfirmation=true, confidence < 0.7, intent="clarify_transaction", amount=0 jika belum diketahui, dan ajukan MAKSIMAL 1 pertanyaan klarifikasi singkat.
-8. GUARDRAIL NON-INVESTASI: Jika user meminta rekomendasi saham, kripto, obligasi, reksa dana, forex, atau janji imbal hasil, set intent="refuse_investment", transactions=[], lalu tolak dengan ramah dan arahkan kembali ke kerapian arus kas.
-9. CUSTOM CHART (CHAT-TO-CHART): Jika user meminta menambahkan chart/grafik/diagram baru di tab Laporan, set intent="add_chart" dan isi "chartsToAdd" (maks 3) dengan chartType ("bar" | "line" | "area" | "donut") dan metric ("expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses"), opsional categoryFilter, limit (3-12), color hex. Jika user meminta menghapus chart, set intent="remove_chart" dan isi "removeChartQuery". JANGAN pernah membuat kode JavaScript/HTML.
-${pendingDraft ? `10. Ada pending draft yang menunggu klarifikasi: ${JSON.stringify(pendingDraft)}. Jika pesan user menjawab pertanyaan klarifikasi tersebut, set resolvesPendingDraft=true dan lengkapi transaksi dengan needsConfirmation=false.` : ""}
+8. PESAN NON-TRANSAKSI / TANPA ANGKA: Jika user menyapa, berterima kasih, bertanya kemampuan aplikasi, atau berbincang santai tanpa menyebut transaksi/nominal, set intent="chitchat", transactions=[], dan jawab dengan ramah serta tawarkan contoh singkat. Jika user bertanya kondisi keuangan, ringkasan, atau saran hemat tanpa angka, set intent="query_summary" atau "advice" dengan transactions=[] dan jawab berdasarkan SNAPSHOT.
+9. Jangan isi field opsional dengan null; cukup hilangkan field opsional yang tidak digunakan.
+10. GUARDRAIL NON-INVESTASI: Jika user meminta rekomendasi saham, kripto, obligasi, reksa dana, forex, atau janji imbal hasil, set intent="refuse_investment", transactions=[], lalu tolak dengan ramah dan arahkan kembali ke kerapian arus kas.
+11. CUSTOM CHART (CHAT-TO-CHART): Jika user meminta menambahkan chart/grafik/diagram baru di tab Laporan, set intent="add_chart" dan isi "chartsToAdd" (maks 3) dengan chartType ("bar" | "line" | "area" | "donut") dan metric ("expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses"), opsional categoryFilter, limit (3-12), color hex. Jika user meminta menghapus chart, set intent="remove_chart" dan isi "removeChartQuery". JANGAN pernah membuat kode JavaScript/HTML.
+${pendingDraft ? `12. Ada pending draft yang menunggu klarifikasi: ${JSON.stringify(pendingDraft)}. Jika pesan user menjawab pertanyaan klarifikasi tersebut, set resolvesPendingDraft=true dan lengkapi transaksi dengan needsConfirmation=false.` : ""}
 
 FORMAT JSON:
 {
@@ -115,7 +117,23 @@ FORMAT JSON:
 }`;
 }
 
-function extractJsonObject(rawText: string): unknown {
+function stripNulls(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(stripNulls);
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== null) {
+        out[k] = stripNulls(v);
+      }
+    }
+    return out;
+  }
+  return value;
+}
+
+function extractJsonObject(rawText: string): Record<string, unknown> {
   const cleaned = rawText
     .trim()
     .replace(/^```json\s*/i, "")
@@ -128,7 +146,11 @@ function extractJsonObject(rawText: string): unknown {
   if (start === -1 || end === -1 || end <= start) {
     throw new Error("Respons LLM tidak mengandung objek JSON valid");
   }
-  return JSON.parse(cleaned.slice(start, end + 1));
+  const parsed = stripNulls(JSON.parse(cleaned.slice(start, end + 1)));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Respons LLM bukan objek JSON");
+  }
+  return parsed as Record<string, unknown>;
 }
 
 async function fetchWithTimeout(

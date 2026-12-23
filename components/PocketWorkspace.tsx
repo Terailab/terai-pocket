@@ -31,6 +31,7 @@ import {
   resetToDemoState,
   saveAppState,
 } from "@/lib/storage";
+import { formatShortRupiah } from "@/lib/finance-engine";
 import { ChatPanel } from "./ChatPanel";
 import { ReportDrawerTable } from "./ReportDrawerTable";
 
@@ -360,33 +361,40 @@ function PocketWorkspaceClient() {
   };
 
   return (
-    <div className="flex h-dvh w-full flex-col bg-[#f7f7f5]">
-      {/* Single Clean Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/70 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+    <div className="flex h-dvh w-full flex-col bg-[#f7f6f2]">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f7f6f2]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-3 px-4 sm:h-14 sm:px-6">
           {/* Brand */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
               <Wallet className="h-4 w-4" />
             </div>
-            <span className="hidden sm:inline truncate text-[15px] font-semibold tracking-tight text-zinc-900">
-              Terai Pocket
-            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-[15px] font-semibold tracking-tight text-zinc-900">
+                Terai Pocket
+              </span>
+              {summary.dailySafeSpend > 0 && (
+                <span className="block text-[11px] font-medium text-emerald-700 tabular-nums sm:hidden">
+                  Aman {formatShortRupiah(summary.dailySafeSpend)}/hari
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* Segmented Top Tab Switcher */}
+          {/* Desktop Segmented Top Tab Switcher */}
           <nav
             aria-label="Navigasi utama"
-            className="inline-flex items-center rounded-full bg-zinc-100 p-1 ring-1 ring-zinc-200/60"
+            className="hidden items-center rounded-lg bg-zinc-200/60 p-0.5 sm:inline-flex"
           >
             <button
               type="button"
               onClick={() => setActiveTab("chat")}
               aria-current={activeTab === "chat" ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                 activeTab === "chat"
-                  ? "bg-white text-zinc-900 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "bg-white text-zinc-900 ring-1 ring-zinc-200/80"
+                  : "text-zinc-600 hover:text-zinc-900"
               }`}
             >
               <MessageCircle className="h-3.5 w-3.5" />
@@ -397,10 +405,10 @@ function PocketWorkspaceClient() {
               type="button"
               onClick={() => setActiveTab("report")}
               aria-current={activeTab === "report" ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                 activeTab === "report"
-                  ? "bg-white text-zinc-900 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "bg-white text-zinc-900 ring-1 ring-zinc-200/80"
+                  : "text-zinc-600 hover:text-zinc-900"
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
@@ -421,10 +429,11 @@ function PocketWorkspaceClient() {
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 cursor-pointer"
               aria-label="Menu lainnya"
+              aria-expanded={menuOpen}
             >
-              <MoreHorizontal className="h-4.5 w-4.5" />
+              <MoreHorizontal className="h-5 w-5" />
             </button>
 
             {menuOpen && (
@@ -433,11 +442,11 @@ function PocketWorkspaceClient() {
                   className="fixed inset-0 z-10"
                   onClick={() => setMenuOpen(false)}
                 />
-                <div className="absolute right-0 z-20 mt-1.5 w-44 rounded-xl border border-zinc-200 bg-white p-1 shadow-lg">
+                <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
                   <button
                     type="button"
                     onClick={handleResetDemo}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer"
+                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-zinc-500" />
                     Muat data contoh
@@ -445,7 +454,7 @@ function PocketWorkspaceClient() {
                   <button
                     type="button"
                     onClick={handleClearAll}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition hover:bg-rose-50 cursor-pointer"
+                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition hover:bg-rose-50 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Hapus semua
@@ -464,6 +473,9 @@ function PocketWorkspaceClient() {
             messages={state.messages}
             isSending={isSending}
             draftCount={summary.draftCount}
+            remainingBudget={summary.remainingBudget}
+            dailySafeSpend={summary.dailySafeSpend}
+            monthLabel={summary.monthLabel}
             onSend={handleSend}
             onUndo={handleUndo}
             onUndoCharts={handleUndoCharts}
@@ -488,6 +500,58 @@ function PocketWorkspaceClient() {
           />
         )}
       </main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Navigasi mobile"
+        className="z-30 border-t border-zinc-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+      >
+        <div className="grid grid-cols-2 px-2 py-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab("chat")}
+            aria-current={activeTab === "chat" ? "page" : undefined}
+            className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
+              activeTab === "chat"
+                ? "text-emerald-700"
+                : "text-zinc-500 hover:text-zinc-800"
+            }`}
+          >
+            <MessageCircle
+              className="h-4.5 w-4.5"
+              strokeWidth={activeTab === "chat" ? 2.25 : 1.75}
+            />
+            <span>Chat</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("report")}
+            aria-current={activeTab === "report" ? "page" : undefined}
+            className={`relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
+              activeTab === "report"
+                ? "text-emerald-700"
+                : "text-zinc-500 hover:text-zinc-800"
+            }`}
+          >
+            <div className="relative">
+              <FileText
+                className="h-4.5 w-4.5"
+                strokeWidth={activeTab === "report" ? 2.25 : 1.75}
+              />
+              {summary.draftCount > 0 && (
+                <span
+                  className="absolute -right-2.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-semibold text-white tabular-nums"
+                  title={`${summary.draftCount} catatan perlu dicek`}
+                >
+                  {summary.draftCount}
+                </span>
+              )}
+            </div>
+            <span>Laporan</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

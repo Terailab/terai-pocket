@@ -1,14 +1,19 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Send, Undo2 } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, Mic, MicOff, Send, Undo2 } from "lucide-react";
 import type { ChatMessage } from "@/lib/schema";
+import { formatShortRupiah } from "@/lib/finance-engine";
+import { useSpeechRecognition } from "@/lib/use-speech-recognition";
 import { RichText } from "./RichText";
 
 interface ChatPanelProps {
   messages: ChatMessage[];
   isSending: boolean;
   draftCount: number;
+  remainingBudget: number;
+  dailySafeSpend: number;
+  monthLabel: string;
   onSend: (message: string) => void;
   onUndo: (messageId: string, transactionIds: string[]) => void;
   onUndoCharts: (messageId: string, chartIds: string[]) => void;
@@ -37,6 +42,9 @@ export function ChatPanel({
   messages,
   isSending,
   draftCount,
+  remainingBudget,
+  dailySafeSpend,
+  monthLabel,
   onSend,
   onUndo,
   onUndoCharts,
@@ -46,15 +54,47 @@ export function ChatPanel({
   const endRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const handleVoiceResult = useCallback((transcript: string) => {
+    setInput((prev) => {
+      const base = prev.trim();
+      return base ? `${base} ${transcript}` : transcript;
+    });
+    inputRef.current?.focus();
+  }, []);
+
+  const {
+    isSupported: isVoiceSupported,
+    isListening,
+    interimTranscript,
+    error: voiceError,
+    stop: stopVoice,
+    toggle: toggleVoice,
+    clearError: clearVoiceError,
+  } = useSpeechRecognition({
+    lang: "id-ID",
+    onFinalTranscript: handleVoiceResult,
+  });
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, isSending]);
 
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [input]);
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (isListening) {
+      stopVoice();
+    }
     const trimmed = input.trim();
     if (!trimmed || isSending) return;
     setInput("");
+    clearVoiceError();
     onSend(trimmed);
     inputRef.current?.focus();
   };
@@ -67,30 +107,57 @@ export function ChatPanel({
   };
 
   return (
-    <section className="flex h-full flex-col bg-[#f7f7f5]">
-      {/* Subtle reminder if there are unchecked items */}
-      {draftCount > 0 && (
-        <div className="mx-auto mt-3 w-full max-w-2xl px-4 sm:px-6">
-          <button
-            type="button"
-            onClick={onOpenReport}
-            className="flex w-full items-center justify-between rounded-xl bg-amber-50 px-3.5 py-2 text-[12px] text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100/70 cursor-pointer"
-          >
-            <span>
-              Ada <strong>{draftCount} catatan</strong> yang perlu dicek
-              nominalnya.
+    <section className="flex h-full flex-col bg-[#f7f6f2]">
+      {/* Compact Financial Context Strip */}
+      <div className="border-b border-zinc-200/70 bg-white/70 px-3 py-2 backdrop-blur-sm sm:px-6">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 text-[12px]">
+          <div className="flex min-w-0 items-center gap-2 text-zinc-600">
+            <span className="truncate font-medium text-zinc-900">
+              {monthLabel}
             </span>
-            <span className="inline-flex items-center gap-1 font-medium text-amber-900">
-              Cek
-              <ArrowRight className="h-3.5 w-3.5" />
+            <span className="text-zinc-300">·</span>
+            <span className="truncate tabular-nums">
+              Sisa{" "}
+              <strong
+                className={`font-semibold ${
+                  remainingBudget < 0 ? "text-rose-600" : "text-zinc-900"
+                }`}
+              >
+                {formatShortRupiah(remainingBudget)}
+              </strong>
             </span>
-          </button>
+            {dailySafeSpend > 0 && (
+              <span className="hidden text-zinc-500 tabular-nums sm:inline">
+                · Aman {formatShortRupiah(dailySafeSpend)}/hari
+              </span>
+            )}
+          </div>
+
+          {draftCount > 0 ? (
+            <button
+              type="button"
+              onClick={onOpenReport}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 cursor-pointer"
+            >
+              <span>{draftCount} perlu dicek</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenReport}
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-emerald-700 hover:underline cursor-pointer"
+            >
+              <span>Laporan</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          )}
         </div>
-      )}
+      </div>
 
       {/* Clean Message Timeline */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-        <div className="mx-auto flex max-w-2xl flex-col gap-5">
+      <div className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+        <div className="mx-auto flex max-w-2xl flex-col gap-4 sm:gap-5">
           {messages.map((msg) => {
             const isUser = msg.role === "user";
             const hasUndo =
@@ -106,10 +173,10 @@ export function ChatPanel({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`max-w-[88%] sm:max-w-[80%] rounded-2xl px-4 py-3 ${
+                  className={`max-w-[88%] rounded-xl px-3.5 py-2.5 sm:max-w-[78%] sm:px-4 sm:py-3 ${
                     isUser
-                      ? "rounded-br-sm bg-emerald-600 text-white shadow-xs"
-                      : "rounded-bl-sm bg-white text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70"
+                      ? "rounded-br-xs bg-emerald-700 text-white"
+                      : "rounded-bl-xs border border-zinc-200/90 bg-white text-zinc-800"
                   }`}
                 >
                   {isUser ? (
@@ -153,7 +220,7 @@ export function ChatPanel({
                   )}
                 </div>
 
-                <span className="mt-1 px-1 text-[10px] text-zinc-400">
+                <span className="mt-1 px-1 text-[11px] text-zinc-500">
                   {formatTime(msg.timestamp)}
                 </span>
 
@@ -168,7 +235,7 @@ export function ChatPanel({
                           type="button"
                           disabled={isSending}
                           onClick={() => onSend(prompt)}
-                          className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-600 ring-1 ring-zinc-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-200 disabled:opacity-50 cursor-pointer"
+                          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                         >
                           {prompt}
                         </button>
@@ -193,7 +260,7 @@ export function ChatPanel({
       </div>
 
       {/* Minimal Floating Composer */}
-      <div className="px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
+      <div className="border-t border-zinc-200/70 bg-[#f7f6f2]/95 px-3 pb-3 pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5">
         <div className="mx-auto max-w-2xl">
           <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
             {SAMPLE_PROMPTS.map((chip) => (
@@ -202,16 +269,42 @@ export function ChatPanel({
                 type="button"
                 disabled={isSending}
                 onClick={() => onSend(chip)}
-                className="shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-zinc-500 ring-1 ring-zinc-200/70 transition hover:bg-white hover:text-zinc-900 disabled:opacity-50 cursor-pointer"
+                className="min-h-[34px] shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-[12px] text-zinc-600 transition hover:border-emerald-300 hover:text-zinc-900 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {chip}
               </button>
             ))}
           </div>
 
+          {(isListening || voiceError) && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[12px]">
+              {isListening ? (
+                <div className="flex min-w-0 items-center gap-2 text-zinc-700">
+                  <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-500" />
+                  <span className="truncate">
+                    {interimTranscript
+                      ? `"${interimTranscript}"`
+                      : "Mendengarkan suara (Bahasa Indonesia)..."}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-rose-600">{voiceError}</span>
+              )}
+              {voiceError && !isListening && (
+                <button
+                  type="button"
+                  onClick={clearVoiceError}
+                  className="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-zinc-800 cursor-pointer"
+                >
+                  Tutup
+                </button>
+              )}
+            </div>
+          )}
+
           <form
             onSubmit={handleSubmit}
-            className="flex items-end gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-zinc-200/90 transition focus-within:ring-2 focus-within:ring-emerald-500/40"
+            className="flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-emerald-600"
           >
             <textarea
               ref={inputRef}
@@ -223,16 +316,43 @@ export function ChatPanel({
               className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-3 py-2 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
             />
             <button
+              type="button"
+              onClick={toggleVoice}
+              disabled={!isVoiceSupported || isSending}
+              title={
+                !isVoiceSupported
+                  ? "Browser tidak mendukung Voice-to-Text"
+                  : isListening
+                    ? "Hentikan rekam suara"
+                    : "Bicara untuk mengetik (Voice-to-Text)"
+              }
+              aria-label={
+                isListening ? "Hentikan rekam suara" : "Mulai rekam suara"
+              }
+              aria-pressed={isListening}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+                isListening
+                  ? "bg-rose-500 text-white hover:bg-rose-600"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
+              }`}
+            >
+              {isListening ? (
+                <MicOff className="h-4.5 w-4.5" />
+              ) : (
+                <Mic className="h-4.5 w-4.5" />
+              )}
+            </button>
+            <button
               type="submit"
               disabled={!input.trim() || isSending}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer"
               aria-label="Kirim pesan"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-4.5 w-4.5" />
             </button>
           </form>
 
-          <p className="mt-2 text-center text-[11px] text-zinc-400">
+          <p className="mt-2 hidden text-center text-[11px] text-zinc-500 sm:block">
             Catatan tersimpan di perangkat ini · Hanya untuk atur uang harian
           </p>
         </div>
