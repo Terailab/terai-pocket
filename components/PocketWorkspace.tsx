@@ -57,7 +57,7 @@ export function PocketWorkspace() {
     return (
       <main className="flex h-dvh w-full items-center justify-center bg-[#f7f7f5]">
         <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] text-zinc-500 shadow-xs ring-1 ring-zinc-200/70">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" />
           Memuat Terai Pocket...
         </div>
       </main>
@@ -367,15 +367,15 @@ function PocketWorkspaceClient() {
         <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-3 px-4 sm:h-14 sm:px-6">
           {/* Brand */}
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
               <Wallet className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <span className="block truncate text-[15px] font-semibold tracking-tight text-zinc-900">
-                Terai Pocket
+                Pockets
               </span>
               {summary.dailySafeSpend > 0 && (
-                <span className="block text-[11px] font-medium text-emerald-700 tabular-nums sm:hidden">
+                <span className="block text-[11px] font-medium text-brand-600 tabular-nums sm:hidden">
                   Aman {formatShortRupiah(summary.dailySafeSpend)}/hari
                 </span>
               )}
@@ -513,7 +513,7 @@ function PocketWorkspaceClient() {
             aria-current={activeTab === "chat" ? "page" : undefined}
             className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
               activeTab === "chat"
-                ? "text-emerald-700"
+                ? "text-brand-600"
                 : "text-zinc-500 hover:text-zinc-800"
             }`}
           >
@@ -530,7 +530,7 @@ function PocketWorkspaceClient() {
             aria-current={activeTab === "report" ? "page" : undefined}
             className={`relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
               activeTab === "report"
-                ? "text-emerald-700"
+                ? "text-brand-600"
                 : "text-zinc-500 hover:text-zinc-800"
             }`}
           >

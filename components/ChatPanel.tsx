@@ -146,7 +146,7 @@ export function ChatPanel({
             <button
               type="button"
               onClick={onOpenReport}
-              className="inline-flex shrink-0 items-center gap-1 font-medium text-emerald-700 hover:underline cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer"
             >
               <span>Laporan</span>
               <ArrowRight className="h-3 w-3" />
@@ -175,7 +175,7 @@ export function ChatPanel({
                 <div
                   className={`max-w-[88%] rounded-xl px-3.5 py-2.5 sm:max-w-[78%] sm:px-4 sm:py-3 ${
                     isUser
-                      ? "rounded-br-xs bg-emerald-700 text-white"
+                      ? "rounded-br-xs bg-brand-600 text-white"
                       : "rounded-bl-xs border border-zinc-200/90 bg-white text-zinc-800"
                   }`}
                 >
@@ -197,7 +197,7 @@ export function ChatPanel({
                           <button
                             type="button"
                             onClick={onOpenReport}
-                            className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer"
                           >
                             Lihat di Laporan
                             <ArrowRight className="h-3 w-3" />
@@ -235,7 +235,7 @@ export function ChatPanel({
                           type="button"
                           disabled={isSending}
                           onClick={() => onSend(prompt)}
-                          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                         >
                           {prompt}
                         </button>
@@ -249,7 +249,7 @@ export function ChatPanel({
           {isSending && (
             <div className="flex items-start">
               <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[13px] text-zinc-500 ring-1 ring-zinc-200/70">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
                 Sedang mencatat...
               </div>
             </div>
@@ -269,7 +269,7 @@ export function ChatPanel({
                 type="button"
                 disabled={isSending}
                 onClick={() => onSend(chip)}
-                className="min-h-[34px] shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-[12px] text-zinc-600 transition hover:border-emerald-300 hover:text-zinc-900 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="min-h-[34px] shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-[12px] text-zinc-600 transition hover:border-brand-300 hover:text-zinc-900 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {chip}
               </button>
@@ -304,7 +304,7 @@ export function ChatPanel({
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-emerald-600"
+            className="flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-brand-600"
           >
             <textarea
               ref={inputRef}
@@ -345,7 +345,7 @@ export function ChatPanel({
             <button
               type="submit"
               disabled={!input.trim() || isSending}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer"
               aria-label="Kirim pesan"
             >
               <Send className="h-4.5 w-4.5" />

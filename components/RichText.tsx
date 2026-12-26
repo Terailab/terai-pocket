@@ -45,7 +45,7 @@ export function RichText({ content }: { content: string }) {
   const flushList = (keyIdx: number) => {
     if (listItems.length === 0) return;
     blocks.push(
-      <ul key={`ul-${keyIdx}`} className="my-1.5 space-y-1 pl-4 list-disc marker:text-emerald-600">
+      <ul key={`ul-${keyIdx}`} className="my-1.5 space-y-1 pl-4 list-disc marker:text-brand-600">
         {listItems.map((item, i) => (
           <li key={`li-${keyIdx}-${i}`} className="leading-relaxed">
             {renderInline(item, `li-${keyIdx}-${i}`)}

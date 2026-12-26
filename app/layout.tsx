@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Terai Pocket — Asisten Keuangan Pribadi (Prototype v0.1)",
+  title: "Terai Pocket — Asisten Keuangan Kamu (Prototype v0.1.1)",
   description:
     "Asisten pencatatan & pengelolaan keuangan pribadi berbasis chat bahasa Indonesia dengan tabel laporan real-time dan kalkulasi deterministik.",
 };

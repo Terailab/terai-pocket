@@ -66,7 +66,7 @@ function CustomTooltip({ active, payload, isDual }: CustomTooltipProps) {
       <p className="font-semibold text-zinc-900">{item.name}</p>
       {isDual ? (
         <div className="mt-1 space-y-0.5 tabular-nums">
-          <p className="text-emerald-700">
+          <p className="text-brand-600">
             Masuk: <strong>{formatRupiah(item.secondaryValue ?? 0)}</strong>
           </p>
           <p className="text-zinc-800">
@@ -105,7 +105,7 @@ function ChartBody({
   }
 
   const isDual = chart.metric === "income_vs_expense_daily";
-  const accent = chart.color ?? "#10b981";
+  const accent = chart.color ?? "#422AF8";
   const donutData = data.filter((d) => d.value > 0);
 
   if (chart.chartType === "donut") {
@@ -185,7 +185,7 @@ function ChartBody({
               <Line
                 type="monotone"
                 dataKey="secondaryValue"
-                stroke="#10b981"
+                stroke="#422AF8"
                 strokeWidth={2.5}
                 dot={{ r: 2.5 }}
               />
@@ -234,9 +234,9 @@ function ChartBody({
               <Area
                 type="monotone"
                 dataKey="secondaryValue"
-                stroke="#10b981"
+                stroke="#422AF8"
                 strokeWidth={2}
-                fill="#10b981"
+                fill="#422AF8"
                 fillOpacity={0.12}
               />
             )}
@@ -274,7 +274,7 @@ function ChartBody({
           {isDual && (
             <Bar
               dataKey="secondaryValue"
-              fill="#10b981"
+              fill="#422AF8"
               radius={[5, 5, 0, 0]}
               maxBarSize={22}
             />
@@ -326,7 +326,7 @@ export function CustomChartGrid({
         <button
           type="button"
           onClick={() => onAskChatForChart()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-brand-600 ring-1 ring-brand-200 transition hover:bg-brand-50 cursor-pointer"
         >
           <MessageCirclePlus className="h-3.5 w-3.5" />
           Minta chart lewat Chat
@@ -344,7 +344,7 @@ export function CustomChartGrid({
                 key={idea}
                 type="button"
                 onClick={() => onAskChatForChart(idea)}
-                className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-200 cursor-pointer"
+                className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 cursor-pointer"
               >
                 + {idea}
               </button>

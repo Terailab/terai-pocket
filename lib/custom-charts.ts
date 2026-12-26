@@ -17,7 +17,7 @@ export interface CustomChartDatum {
 }
 
 const DEFAULT_COLOR_PALETTE = [
-  "#10b981",
+  "#422AF8",
   "#6366f1",
   "#f97316",
   "#0ea5e9",
@@ -45,7 +45,7 @@ export function computeCustomChartData(
     return true;
   });
 
-  const primaryColor = config.color ?? "#10b981";
+  const primaryColor = config.color ?? "#422AF8";
 
   switch (config.metric) {
     case "expense_by_category": {

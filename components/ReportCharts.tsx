@@ -76,7 +76,7 @@ function FlowTooltip({
           <>
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-1.5 text-zinc-600">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 rounded-full bg-brand-500" />
                 Total keluar
               </span>
               <span className="font-semibold text-zinc-900 tabular-nums">
@@ -99,10 +99,10 @@ function FlowTooltip({
           <>
             <div className="flex items-center justify-between gap-4">
               <span className="inline-flex items-center gap-1.5 text-zinc-600">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="h-2 w-2 rounded-full bg-brand-500" />
                 Masuk
               </span>
-              <span className="font-semibold text-emerald-700 tabular-nums">
+              <span className="font-semibold text-brand-600 tabular-nums">
                 {formatRupiah(point.income)}
               </span>
             </div>
@@ -186,7 +186,7 @@ export function ReportCharts({
             </h2>
             <p className="mt-0.5 text-[12px] text-zinc-500">
               {flowMode === "cumulative"
-                ? "Bandingkan garis hijau dengan garis putus-putus batas ideal"
+                ? "Bandingkan garis ungu dengan garis putus-putus batas ideal"
                 : "Lihat tanggal mana yang paling ramai dan paling tenang"}
             </p>
           </div>
@@ -230,8 +230,8 @@ export function ReportCharts({
               >
                 <defs>
                   <linearGradient id="expenseFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity={0.28} />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#422AF8" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#422AF8" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
@@ -267,12 +267,12 @@ export function ReportCharts({
                 <Area
                   type="monotone"
                   dataKey="cumulativeExpense"
-                  stroke="#059669"
+                  stroke="#422AF8"
                   strokeWidth={2.5}
                   fill="url(#expenseFill)"
                   activeDot={{
                     r: 5,
-                    fill: "#059669",
+                    fill: "#422AF8",
                     stroke: "#ffffff",
                     strokeWidth: 2,
                   }}
@@ -306,7 +306,7 @@ export function ReportCharts({
                 <Tooltip content={<FlowTooltip mode="daily" />} />
                 <Bar
                   dataKey="income"
-                  fill="#10b981"
+                  fill="#422AF8"
                   radius={[5, 5, 0, 0]}
                   maxBarSize={18}
                 />

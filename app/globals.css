@@ -5,12 +5,20 @@
   --foreground: #18181b;
   --surface-card: #ffffff;
   --border-hairline: #e4e4e7;
-  --accent-primary: #059669;
+  --accent-primary: #422AF8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-50: #f1efff;
+  --color-brand-100: #e5e1ff;
+  --color-brand-200: #cbc3fe;
+  --color-brand-300: #aba0fc;
+  --color-brand-500: #422AF8;
+  --color-brand-600: #422AF8;
+  --color-brand-700: #3620d9;
+  --color-brand-800: #2c18b8;
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

@@ -9,12 +9,12 @@ export const CATEGORY_COLORS: Record<TransactionCategory, string> = {
   "Hiburan": "#8b5cf6",
   "Kesehatan": "#14b8a6",
   "Pendidikan": "#eab308",
-  "Gaji & Bonus": "#10b981",
+  "Gaji & Bonus": "#422AF8",
   "Lainnya": "#64748b",
 };
 
 export const PAYMENT_COLORS: Record<PaymentMethod, string> = {
-  QRIS: "#10b981",
+  QRIS: "#422AF8",
   Transfer: "#6366f1",
   "E-Wallet": "#0ea5e9",
   Tunai: "#f59e0b",

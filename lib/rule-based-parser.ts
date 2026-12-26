@@ -850,7 +850,7 @@ function detectChartRequest(text: string): ChatTurn | null {
   let title = "Pengeluaran per kategori";
   let subtitle = "Ringkasan bulan berjalan";
   let limit: number | undefined;
-  let color = "#10b981";
+  let color = "#422AF8";
 
   const topMatch = lower.match(/\btop\s*(\d{1,2})\b/);
   if (/\b(cara bayar|metode|pembayaran|qris|ewallet|e-wallet|transfer|tunai)\b/.test(lower)) {
@@ -875,14 +875,14 @@ function detectChartRequest(text: string): ChatTurn | null {
     metric = "income_vs_expense_daily";
     title = "Uang masuk vs keluar";
     subtitle = "Perbandingan harian bulan ini";
-    color = "#10b981";
+    color = "#422AF8";
   } else if (/\b(hari|harian|tanggal|per hari|tren)\b/.test(lower) || categoryFilter) {
     metric = "expense_daily";
     title = categoryFilter ? `${categoryFilter} harian` : "Pengeluaran harian";
     subtitle = categoryFilter
       ? `Khusus kategori ${categoryFilter}`
       : "Pergerakan pengeluaran tiap tanggal";
-    color = "#10b981";
+    color = "#422AF8";
     if (!/\b(bar|batang|pie|donat)\b/.test(lower)) {
       chartType = "area";
     }

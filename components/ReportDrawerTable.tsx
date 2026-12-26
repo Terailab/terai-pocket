@@ -70,9 +70,9 @@ function moodMeta(status: SummarySnapshot["paceStatus"]) {
       return {
         label: "Masih aman",
         message: "Belanjamu masih lebih santai dibanding tanggal hari ini.",
-        pill: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
-        dot: "bg-emerald-500",
-        barColor: "bg-emerald-500",
+        pill: "bg-brand-50 text-brand-700 ring-brand-200/80",
+        dot: "bg-brand-500",
+        barColor: "bg-brand-500",
       };
     case "waspada":
       return {
@@ -294,7 +294,7 @@ export function ReportDrawerTable({
               value={selectedMonth}
               onChange={(e) => onSelectMonth(e.target.value)}
               aria-label="Pilih bulan laporan"
-              className="min-h-[40px] flex-1 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 focus:border-emerald-600 focus:outline-none cursor-pointer sm:flex-none"
+              className="min-h-[40px] flex-1 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 focus:border-brand-600 focus:outline-none cursor-pointer sm:flex-none"
             >
               {monthOptions.map((opt) => (
                 <option key={opt.key} value={opt.key}>
@@ -341,7 +341,7 @@ export function ReportDrawerTable({
             <button
               type="button"
               onClick={openBudgetEditor}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-[12px] font-medium text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-[12px] font-medium text-zinc-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 cursor-pointer"
             >
               <Pencil className="h-3 w-3" />
               Ubah target
@@ -383,7 +383,7 @@ export function ReportDrawerTable({
               <span className="block text-[11px] font-medium text-zinc-500">
                 Uang masuk
               </span>
-              <p className="mt-1 truncate text-[15px] font-semibold text-emerald-700 tabular-nums sm:text-[18px]">
+              <p className="mt-1 truncate text-[15px] font-semibold text-brand-600 tabular-nums sm:text-[18px]">
                 +{formatShortRupiah(summary.income)}
               </p>
               <span className="hidden text-[11px] text-zinc-400 sm:block">
@@ -421,7 +421,7 @@ export function ReportDrawerTable({
         {isEditingBudget && (
           <form
             onSubmit={saveBudgetEditor}
-            className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-white p-3.5 text-[13px]"
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-200 bg-white p-3.5 text-[13px]"
           >
             <span className="font-medium text-zinc-700">
               Batas anggaran {summary.monthLabel}:
@@ -432,11 +432,11 @@ export function ReportDrawerTable({
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
               placeholder="Misal: 4500000"
-              className="w-40 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 font-medium tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none"
+              className="w-40 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 font-medium tabular-nums focus:border-brand-600 focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
-              className="min-h-[34px] rounded-lg bg-emerald-700 px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-emerald-800 cursor-pointer"
+              className="min-h-[34px] rounded-lg bg-brand-600 px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-brand-700 cursor-pointer"
             >
               Simpan
             </button>
@@ -581,7 +581,7 @@ export function ReportDrawerTable({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari catatan..."
                   aria-label="Cari catatan transaksi"
-                  className="min-h-[38px] w-full rounded-xl bg-zinc-50 py-1.5 pl-8 pr-3 text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:w-44"
+                  className="min-h-[38px] w-full rounded-xl bg-zinc-50 py-1.5 pl-8 pr-3 text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:w-44"
                 />
               </div>
 
@@ -591,7 +591,7 @@ export function ReportDrawerTable({
                   setStatusFilter(e.target.value as "all" | TransactionStatus)
                 }
                 aria-label="Saring status catatan"
-                className="min-h-[38px] shrink-0 rounded-xl bg-zinc-50 px-2.5 py-1.5 text-[12px] text-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer"
+                className="min-h-[38px] shrink-0 rounded-xl bg-zinc-50 px-2.5 py-1.5 text-[12px] text-zinc-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 cursor-pointer"
               >
                 <option value="all">Semua ({transactions.length})</option>
                 <option value="confirmed">
@@ -730,7 +730,7 @@ export function ReportDrawerTable({
                           <button
                             type="button"
                             onClick={saveEdit}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white cursor-pointer"
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-brand-600 px-3.5 py-1.5 text-[12px] font-medium text-white cursor-pointer"
                           >
                             <Check className="h-3.5 w-3.5" />
                             Simpan
@@ -781,7 +781,7 @@ export function ReportDrawerTable({
                           tx.amount <= 0
                             ? "text-amber-700 font-medium"
                             : isIncome
-                              ? "text-emerald-700"
+                              ? "text-brand-600"
                               : "text-zinc-900"
                         }`}
                       >
@@ -801,7 +801,7 @@ export function ReportDrawerTable({
                               needsConfirmation: false,
                             })
                           }
-                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[12px] font-medium text-emerald-700 cursor-pointer"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-700 cursor-pointer"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Konfirmasi
@@ -965,7 +965,7 @@ export function ReportDrawerTable({
                                 <button
                                   type="button"
                                   onClick={saveEdit}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-emerald-700 cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-brand-700 cursor-pointer"
                                 >
                                   <Check className="h-3.5 w-3.5" />
                                   Simpan
@@ -1028,7 +1028,7 @@ export function ReportDrawerTable({
                             tx.amount <= 0
                               ? "text-amber-700 font-medium"
                               : isIncome
-                                ? "text-emerald-700"
+                                ? "text-brand-600"
                                 : "text-zinc-900"
                           }`}
                         >
@@ -1048,7 +1048,7 @@ export function ReportDrawerTable({
                                     needsConfirmation: false,
                                   })
                                 }
-                                className="rounded-lg p-1.5 text-emerald-600 transition hover:bg-emerald-50 cursor-pointer"
+                                className="rounded-lg p-1.5 text-brand-600 transition hover:bg-brand-50 cursor-pointer"
                                 title="Konfirmasi catatan"
                               >
                                 <Check className="h-3.5 w-3.5" />
