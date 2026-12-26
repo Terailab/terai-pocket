@@ -2,8 +2,6 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   CalendarCheck2,
   Check,
   Download,
@@ -15,7 +13,6 @@ import {
   Search,
   Sparkles,
   Trash2,
-  Wallet,
   X,
 } from "lucide-react";
 import {
@@ -104,6 +101,19 @@ function moodMeta(status: SummarySnapshot["paceStatus"]) {
   }
 }
 
+function getYesterdayIso(todayIso: string): string {
+  const [y, m, d] = todayIso.split("-").map(Number);
+  const dt = new Date(y, (m || 1) - 1, d || 1);
+  dt.setDate(dt.getDate() - 1);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function formatGroupDateLabel(dateIso: string, todayIso: string, yesterdayIso: string): string {
+  if (dateIso === todayIso) return "Hari ini";
+  if (dateIso === yesterdayIso) return "Kemarin";
+  return formatDateId(dateIso);
+}
+
 export function ReportDrawerTable({
   transactions,
   customCharts,
@@ -154,6 +164,35 @@ export function ReportDrawerTable({
       return true;
     });
   }, [transactions, searchQuery, categoryFilter, statusFilter]);
+
+  const groupedTransactions = useMemo(() => {
+    const yesterdayIso = getYesterdayIso(todayIso);
+    const groups = new Map<
+      string,
+      { dateIso: string; label: string; expenseTotal: number; items: Transaction[] }
+    >();
+
+    for (const tx of filteredTransactions) {
+      let group = groups.get(tx.occurredAt);
+      if (!group) {
+        group = {
+          dateIso: tx.occurredAt,
+          label: formatGroupDateLabel(tx.occurredAt, todayIso, yesterdayIso),
+          expenseTotal: 0,
+          items: [],
+        };
+        groups.set(tx.occurredAt, group);
+      }
+      group.items.push(tx);
+      if (tx.type === "expense" && tx.status === "confirmed") {
+        group.expenseTotal += tx.amount;
+      }
+    }
+
+    return Array.from(groups.values()).sort((a, b) =>
+      b.dateIso.localeCompare(a.dateIso),
+    );
+  }, [filteredTransactions, todayIso]);
 
   const handleSelectCategoryFromChart = (category: string) => {
     setCategoryFilter(category);
@@ -231,17 +270,17 @@ export function ReportDrawerTable({
   };
 
   return (
-    <section className="h-full overflow-y-auto bg-[#f7f7f5]">
-      <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
+    <section className="h-full overflow-y-auto bg-[#f7f6f2]">
+      <div className="mx-auto max-w-5xl space-y-4 px-3.5 py-4 sm:space-y-5 sm:px-6 sm:py-6">
         {/* Header Row */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-[22px] font-semibold tracking-tight text-zinc-900">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[19px] font-semibold tracking-tight text-zinc-900 sm:text-[22px]">
                 Laporan {summary.monthLabel}
               </h1>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ring-1 ${mood.pill}`}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ${mood.pill}`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${mood.dot}`} />
                 {mood.label}
@@ -250,11 +289,12 @@ export function ReportDrawerTable({
             <p className="mt-1 text-[13px] text-zinc-500">{mood.message}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <select
               value={selectedMonth}
               onChange={(e) => onSelectMonth(e.target.value)}
-              className="rounded-xl bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/80 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+              aria-label="Pilih bulan laporan"
+              className="min-h-[40px] flex-1 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 focus:border-emerald-600 focus:outline-none cursor-pointer sm:flex-none"
             >
               {monthOptions.map((opt) => (
                 <option key={opt.key} value={opt.key}>
@@ -267,7 +307,7 @@ export function ReportDrawerTable({
               type="button"
               onClick={handleExportCsv}
               disabled={transactions.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-zinc-200/80 transition hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[13px] font-medium text-zinc-700 transition hover:bg-zinc-50 active:scale-[0.98] disabled:opacity-40 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Unduh CSV</span>
@@ -275,87 +315,105 @@ export function ReportDrawerTable({
           </div>
         </div>
 
-        {/* 4 Metric Cards */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 transition hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-zinc-500">
+        {/* Hero Balance Summary Block (Copilot / Monzo / Wise Inspired) */}
+        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                Sisa anggaran {summary.monthLabel}
+              </span>
+              <p
+                className={`mt-1 text-[30px] font-semibold leading-none tracking-tight tabular-nums sm:text-[38px] ${
+                  summary.remainingBudget < 0 ? "text-rose-600" : "text-zinc-900"
+                }`}
+              >
+                {formatRupiah(summary.remainingBudget)}
+              </p>
+              <p className="mt-1.5 text-[12px] text-zinc-500">
+                {summary.budgetSource === "manual"
+                  ? `Dari target manual ${formatRupiah(summary.budgetBase)}`
+                  : summary.budgetSource === "income"
+                    ? `Mengikuti total uang masuk (${formatRupiah(summary.budgetBase)})`
+                    : "Anggaran belum diatur — catat uang masuk atau atur target"}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={openBudgetEditor}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-[12px] font-medium text-zinc-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
+            >
+              <Pencil className="h-3 w-3" />
+              Ubah target
+            </button>
+          </div>
+
+          {/* Slim Budget Progress Track */}
+          {summary.budgetBase > 0 && (
+            <div className="mt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span className="text-zinc-600">
+                  Terpakai{" "}
+                  <strong className="font-semibold text-zinc-900 tabular-nums">
+                    {summary.spentPercent.toFixed(0)}%
+                  </strong>
+                </span>
+                <span className="text-zinc-500 tabular-nums">
+                  Posisi hari ke-{summary.daysElapsed} ({summary.expectedSpendPercent}%)
+                </span>
+              </div>
+
+              <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${mood.barColor}`}
+                  style={{ width: `${Math.min(100, summary.spentPercent)}%` }}
+                />
+                <div
+                  className="absolute top-0 bottom-0 w-0.5 bg-zinc-900/75"
+                  style={{ left: `${Math.min(99, summary.expectedSpendPercent)}%` }}
+                  title={`Posisi hari ini: ${summary.expectedSpendPercent}% bulan berjalan`}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Sub-metrics Row separated by hairline */}
+          <div className="mt-5 grid grid-cols-3 divide-x divide-zinc-100 border-t border-zinc-100 pt-4">
+            <div className="pr-2 sm:pr-4">
+              <span className="block text-[11px] font-medium text-zinc-500">
                 Uang masuk
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                <ArrowDownLeft className="h-4 w-4" />
+              <p className="mt-1 truncate text-[15px] font-semibold text-emerald-700 tabular-nums sm:text-[18px]">
+                +{formatShortRupiah(summary.income)}
+              </p>
+              <span className="hidden text-[11px] text-zinc-400 sm:block">
+                {insights.incomeCount} catatan
               </span>
             </div>
-            <p className="mt-2.5 text-[20px] font-semibold tracking-tight text-emerald-700 tabular-nums">
-              {formatRupiah(summary.income)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              {insights.incomeCount} catatan bulan ini
-            </p>
-          </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 transition hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-zinc-500">
+            <div className="px-2.5 sm:px-4">
+              <span className="block text-[11px] font-medium text-zinc-500">
                 Uang keluar
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
-                <ArrowUpRight className="h-4 w-4" />
+              <p className="mt-1 truncate text-[15px] font-semibold text-zinc-900 tabular-nums sm:text-[18px]">
+                -{formatShortRupiah(summary.expense)}
+              </p>
+              <span className="hidden text-[11px] text-zinc-400 tabular-nums sm:block">
+                ~{formatShortRupiah(insights.avgDailyExpense)}/hari
               </span>
             </div>
-            <p className="mt-2.5 text-[20px] font-semibold tracking-tight text-zinc-900 tabular-nums">
-              {formatRupiah(summary.expense)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400 tabular-nums">
-              Rata-rata {formatShortRupiah(insights.avgDailyExpense)}/hari
-            </p>
-          </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 transition hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-zinc-500">
-                Sisa anggaran
-              </span>
-              <button
-                type="button"
-                onClick={openBudgetEditor}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 transition hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer"
-              >
-                <Pencil className="h-2.5 w-2.5" />
-                Ubah
-              </button>
-            </div>
-            <p
-              className={`mt-2.5 text-[20px] font-semibold tracking-tight tabular-nums ${
-                summary.remainingBudget < 0 ? "text-rose-600" : "text-zinc-900"
-              }`}
-            >
-              {formatRupiah(summary.remainingBudget)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              {summary.budgetSource === "manual"
-                ? `Dari target ${formatShortRupiah(summary.budgetBase)}`
-                : summary.budgetSource === "income"
-                  ? "Ikut uang masuk"
-                  : "Belum diatur"}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 transition hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-medium text-zinc-500">
+            <div className="pl-2.5 sm:pl-4">
+              <span className="block text-[11px] font-medium text-zinc-500">
                 Jatah harian
               </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                <Wallet className="h-4 w-4" />
+              <p className="mt-1 truncate text-[15px] font-semibold text-zinc-900 tabular-nums sm:text-[18px]">
+                {formatShortRupiah(summary.dailySafeSpend)}
+              </p>
+              <span className="hidden text-[11px] text-zinc-400 sm:block">
+                {summary.daysLeftInMonth} hari tersisa
               </span>
             </div>
-            <p className="mt-2.5 text-[20px] font-semibold tracking-tight text-zinc-900 tabular-nums">
-              {formatRupiah(summary.dailySafeSpend)}
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400">
-              Untuk sisa {summary.daysLeftInMonth} hari lagi
-            </p>
           </div>
         </div>
 
@@ -363,7 +421,7 @@ export function ReportDrawerTable({
         {isEditingBudget && (
           <form
             onSubmit={saveBudgetEditor}
-            className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3.5 text-[13px] shadow-xs ring-1 ring-emerald-200"
+            className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-white p-3.5 text-[13px]"
           >
             <span className="font-medium text-zinc-700">
               Batas anggaran {summary.monthLabel}:
@@ -374,11 +432,11 @@ export function ReportDrawerTable({
               value={budgetInput}
               onChange={(e) => setBudgetInput(e.target.value)}
               placeholder="Misal: 4500000"
-              className="w-40 rounded-lg bg-zinc-50 px-3 py-1.5 font-medium tabular-nums ring-1 ring-zinc-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              className="w-40 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 font-medium tabular-nums focus:border-emerald-600 focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-emerald-700 cursor-pointer"
+              className="min-h-[34px] rounded-lg bg-emerald-700 px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-emerald-800 cursor-pointer"
             >
               Simpan
             </button>
@@ -389,7 +447,7 @@ export function ReportDrawerTable({
                   onUpdateManualBudget(undefined);
                   setIsEditingBudget(false);
                 }}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-[12px] text-zinc-600 hover:bg-zinc-200 cursor-pointer"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-[12px] text-zinc-600 hover:bg-zinc-200 cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
                 Ikut uang masuk
@@ -403,36 +461,6 @@ export function ReportDrawerTable({
               Batal
             </button>
           </form>
-        )}
-
-        {/* Budget Progress Track with Today Marker */}
-        {summary.budgetBase > 0 && (
-          <div className="rounded-2xl bg-white px-5 py-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-              <span className="text-zinc-600">
-                Terpakai{" "}
-                <strong className="font-semibold text-zinc-900 tabular-nums">
-                  {summary.spentPercent.toFixed(0)}%
-                </strong>{" "}
-                dari {formatRupiah(summary.budgetBase)}
-              </span>
-              <span className="text-zinc-400 tabular-nums">
-                Garis penanda = hari ke-{summary.daysElapsed} ({summary.expectedSpendPercent}%)
-              </span>
-            </div>
-
-            <div className="relative mt-2.5 h-3 w-full overflow-hidden rounded-full bg-zinc-100">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${mood.barColor}`}
-                style={{ width: `${Math.min(100, summary.spentPercent)}%` }}
-              />
-              <div
-                className="absolute top-0 bottom-0 w-0.5 bg-zinc-900/70"
-                style={{ left: `${Math.min(99, summary.expectedSpendPercent)}%` }}
-                title={`Posisi hari ini: ${summary.expectedSpendPercent}% bulan berjalan`}
-              />
-            </div>
-          </div>
         )}
 
         {/* Interactive Charts Section */}
@@ -454,11 +482,11 @@ export function ReportDrawerTable({
           onAskChatForChart={onAskChatForChart}
         />
 
-        {/* Fun Deterministic Highlight Strip */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-500">
-              <Flame className="h-3.5 w-3.5 text-orange-500" />
+        {/* Hairline Highlight Strip */}
+        <div className="grid grid-cols-1 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/90 bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          <div className="p-3.5 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+              <Flame className="h-3.5 w-3.5 text-zinc-400" />
               Pengeluaran terbesar
             </div>
             <p className="mt-1.5 truncate text-[14px] font-semibold text-zinc-900">
@@ -473,9 +501,9 @@ export function ReportDrawerTable({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-500">
-              <CalendarCheck2 className="h-3.5 w-3.5 text-emerald-600" />
+          <div className="p-3.5 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+              <CalendarCheck2 className="h-3.5 w-3.5 text-zinc-400" />
               Hari tanpa jajan
             </div>
             <p className="mt-1.5 text-[14px] font-semibold text-zinc-900 tabular-nums">
@@ -488,24 +516,24 @@ export function ReportDrawerTable({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-500">
-              <Repeat className="h-3.5 w-3.5 text-amber-500" />
+          <div className="p-3.5 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+              <Repeat className="h-3.5 w-3.5 text-zinc-400" />
               Sering muncul
             </div>
-            <p className="mt-1.5 text-[13px] font-medium text-zinc-800 leading-snug">
+            <p className="mt-1.5 text-[13px] font-medium leading-snug text-zinc-800">
               {summary.recurringHints[0]
                 ? summary.recurringHints[0]
                 : "Belum ada yang berulang"}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
-            <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-500">
+          <div className="p-3.5 sm:p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
               {insights.savingsRatePercent !== null ? (
-                <PiggyBank className="h-3.5 w-3.5 text-indigo-500" />
+                <PiggyBank className="h-3.5 w-3.5 text-zinc-400" />
               ) : (
-                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
               )}
               {insights.savingsRatePercent !== null
                 ? "Tersisa dari pemasukan"
@@ -522,12 +550,12 @@ export function ReportDrawerTable({
           </div>
         </div>
 
-        {/* Clean Transactions Table */}
+        {/* Date-Grouped Transactions Ledger */}
         <div
           ref={tableSectionRef}
-          className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70"
+          className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-3 border-b border-zinc-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
                 Daftar catatan
@@ -544,15 +572,16 @@ export function ReportDrawerTable({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <div className="relative flex-1 sm:flex-none">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari catatan..."
-                  className="w-44 rounded-xl bg-zinc-50 py-1.5 pl-8 pr-3 text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  aria-label="Cari catatan transaksi"
+                  className="min-h-[38px] w-full rounded-xl bg-zinc-50 py-1.5 pl-8 pr-3 text-[12px] text-zinc-800 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 sm:w-44"
                 />
               </div>
 
@@ -561,7 +590,8 @@ export function ReportDrawerTable({
                 onChange={(e) =>
                   setStatusFilter(e.target.value as "all" | TransactionStatus)
                 }
-                className="rounded-xl bg-zinc-50 px-2.5 py-1.5 text-[12px] text-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer"
+                aria-label="Saring status catatan"
+                className="min-h-[38px] shrink-0 rounded-xl bg-zinc-50 px-2.5 py-1.5 text-[12px] text-zinc-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 cursor-pointer"
               >
                 <option value="all">Semua ({transactions.length})</option>
                 <option value="confirmed">
@@ -574,7 +604,236 @@ export function ReportDrawerTable({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Date-Grouped Mobile Ledger */}
+          <div className="sm:hidden">
+            {groupedTransactions.length === 0 ? (
+              <div className="px-6 py-12 text-center text-[13px] text-zinc-500">
+                Belum ada catatan yang cocok dengan saringan ini.
+              </div>
+            ) : (
+              groupedTransactions.map((group) => (
+                <div key={group.dateIso} className="border-b border-zinc-100 last:border-b-0">
+                  <div className="flex items-center justify-between bg-zinc-50/80 px-4 py-2 text-[11px] font-medium text-zinc-500">
+                    <span>{group.label}</span>
+                    {group.expenseTotal > 0 && (
+                      <span className="tabular-nums">
+                        -{formatRupiah(group.expenseTotal)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="divide-y divide-zinc-100">
+                    {group.items.map((tx) => {
+                const isEditing = editingId === tx.id && editDraft !== null;
+                if (isEditing && editDraft) {
+                  return (
+                    <div key={tx.id} className="bg-zinc-50/90 p-3.5">
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="date"
+                          value={editDraft.occurredAt}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              occurredAt: e.target.value,
+                            })
+                          }
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        />
+                        <select
+                          value={editDraft.type}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              type: e.target.value as TransactionType,
+                            })
+                          }
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        >
+                          <option value="expense">Uang keluar</option>
+                          <option value="income">Uang masuk</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={editDraft.note}
+                          onChange={(e) =>
+                            setEditDraft({ ...editDraft, note: e.target.value })
+                          }
+                          placeholder="Catatan"
+                          className="col-span-2 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={editDraft.amount}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              amount: e.target.value,
+                            })
+                          }
+                          placeholder="Nominal"
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] tabular-nums ring-1 ring-zinc-300"
+                        />
+                        <select
+                          value={editDraft.status}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              status: e.target.value as TransactionStatus,
+                            })
+                          }
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        >
+                          <option value="confirmed">Tercatat</option>
+                          <option value="draft">Perlu dicek</option>
+                        </select>
+                        <select
+                          value={editDraft.category}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              category: e.target.value as TransactionCategory,
+                            })
+                          }
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        >
+                          {TRANSACTION_CATEGORIES.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={editDraft.paymentMethod}
+                          onChange={(e) =>
+                            setEditDraft({
+                              ...editDraft,
+                              paymentMethod: e.target.value as PaymentMethod,
+                            })
+                          }
+                          className="col-span-1 min-h-[38px] rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300"
+                        >
+                          {PAYMENT_METHODS.map((pm) => (
+                            <option key={pm} value={pm}>
+                              {pm}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="col-span-2 mt-1 flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={cancelEdit}
+                            className="min-h-[38px] rounded-lg bg-white px-3.5 py-1.5 text-[12px] text-zinc-600 ring-1 ring-zinc-200 cursor-pointer"
+                          >
+                            Batal
+                          </button>
+                          <button
+                            type="button"
+                            onClick={saveEdit}
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-[12px] font-medium text-white cursor-pointer"
+                          >
+                            <Check className="h-3.5 w-3.5" />
+                            Simpan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const isIncome = tx.type === "income";
+                const isDraft = tx.status === "draft";
+                const dotColor = CATEGORY_COLORS[tx.category] ?? "#64748b";
+
+                return (
+                  <div
+                    key={tx.id}
+                    className={`px-4 py-3 ${isDraft ? "bg-amber-50/35" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <span
+                          className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: dotColor }}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="truncate text-[14px] font-medium text-zinc-900">
+                              {tx.note}
+                            </span>
+                            {isDraft && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                                Perlu dicek
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[12px] text-zinc-500">
+                            {formatDateId(tx.occurredAt)} · {tx.category}
+                            {tx.paymentMethod !== "Tidak diketahui"
+                              ? ` · ${tx.paymentMethod}`
+                              : ""}
+                          </p>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`shrink-0 text-[14px] font-semibold tabular-nums ${
+                          tx.amount <= 0
+                            ? "text-amber-700 font-medium"
+                            : isIncome
+                              ? "text-emerald-700"
+                              : "text-zinc-900"
+                        }`}
+                      >
+                        {tx.amount <= 0
+                          ? "Isi jumlah"
+                          : `${isIncome ? "+" : "-"}${formatRupiah(tx.amount)}`}
+                      </span>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-end gap-1.5">
+                      {isDraft && tx.amount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateTransaction(tx.id, {
+                              status: "confirmed",
+                              needsConfirmation: false,
+                            })
+                          }
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[12px] font-medium text-emerald-700 cursor-pointer"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          Konfirmasi
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => startEdit(tx)}
+                        aria-label={`Ubah catatan ${tx.note}`}
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-50 px-2.5 text-[12px] text-zinc-600 ring-1 ring-zinc-200/70 cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteTransaction(tx.id)}
+                        aria-label={`Hapus catatan ${tx.note}`}
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-50 px-2.5 text-[12px] text-rose-600 ring-1 ring-zinc-200/70 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden overflow-x-auto sm:block">
             {filteredTransactions.length === 0 ? (
               <div className="px-6 py-12 text-center text-[13px] text-zinc-400">
                 Belum ada catatan yang cocok dengan saringan ini.

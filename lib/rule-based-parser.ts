@@ -47,21 +47,33 @@ const QUERY_KEYWORDS = [
   "terbesar",
   "rekap",
   "ringkasan",
+  "ringkas",
   "laporan",
   "total pengeluaran",
   "total pemasukan",
+  "totalnya",
+  "pengeluaranku",
+  "pemasukanku",
   "berapa pengeluaran",
   "berapa pemasukan",
   "sisa anggaran",
   "sisa budget",
   "sisa uang",
+  "sisa duit",
   "sisa saldo",
+  "cek saldo",
+  "cek keuangan",
+  "keuanganku",
+  "kondisi keuangan",
+  "keuangan saya",
   "batas harian",
   "safe spend",
   "harian",
   "bulan ini",
   "minggu ini",
   "evaluasi",
+  "analisis",
+  "aman",
 ];
 
 const ADVICE_KEYWORDS = [
@@ -75,6 +87,11 @@ const ADVICE_KEYWORDS = [
   "kontrol",
   "bocor",
   "cashflow",
+  "nabung",
+  "menabung",
+  "atur uang",
+  "kelola uang",
+  "rekomendasi",
 ];
 
 const INCOME_KEYWORDS = [
@@ -388,6 +405,110 @@ function parseIndonesianNumberToken(rawNum: string, unit: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+const INDONESIAN_WORD_UNITS: Record<string, number> = {
+  nol: 0,
+  satu: 1,
+  dua: 2,
+  tiga: 3,
+  empat: 4,
+  lima: 5,
+  enam: 6,
+  tujuh: 7,
+  delapan: 8,
+  sembilan: 9,
+  sepuluh: 10,
+  sebelas: 11,
+};
+
+function parseIndonesianNumberWordsSegment(words: string[]): number {
+  let total = 0;
+  let current = 0;
+  let i = 0;
+
+  while (i < words.length) {
+    const w = words[i];
+    if (w in INDONESIAN_WORD_UNITS) {
+      current += INDONESIAN_WORD_UNITS[w];
+    } else if (w === "belas") {
+      current = current === 0 ? 10 : current + 10;
+    } else if (w === "puluh") {
+      current = (current === 0 ? 1 : current) * 10;
+    } else if (w === "seratus") {
+      current += 100;
+    } else if (w === "ratus") {
+      current = (current === 0 ? 1 : current) * 100;
+    } else if (w === "seribu") {
+      total += 1000;
+      current = 0;
+    } else if (w === "ribu") {
+      total += (current === 0 ? 1 : current) * 1000;
+      current = 0;
+    } else if (w === "sejuta") {
+      total += 1_000_000;
+      current = 0;
+    } else if (w === "juta") {
+      total += (current === 0 ? 1 : current) * 1_000_000;
+      current = 0;
+    } else if (w === "setengah") {
+      const next = words[i + 1];
+      if (next === "juta") {
+        total += current * 1_000_000 + 500_000;
+        current = 0;
+        i += 1;
+      } else if (next === "ribu") {
+        total += current * 1000 + 500;
+        current = 0;
+        i += 1;
+      }
+    }
+    i += 1;
+  }
+
+  return total + current;
+}
+
+function extractSpokenIndonesianAmount(
+  text: string,
+): { amount: number; matched: string } | null {
+  const slangPatterns: Array<{ regex: RegExp; amount: number }> = [
+    { regex: /\bseceng\b/i, amount: 1_000 },
+    { regex: /\bgoceng\b/i, amount: 5_000 },
+    { regex: /\bceban\b/i, amount: 10_000 },
+    { regex: /\bgoban\b/i, amount: 50_000 },
+    { regex: /\bgocap\s*(?:ribu|rb)?\b/i, amount: 50_000 },
+  ];
+
+  for (const { regex, amount } of slangPatterns) {
+    const m = text.match(regex);
+    if (m?.[0]) {
+      return { amount, matched: m[0] };
+    }
+  }
+
+  const wordToken =
+    "(?:nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|seratus|ratus|seribu|ribu|sejuta|juta|setengah)";
+  const phraseRegex = new RegExp(`\\b(${wordToken}(?:\\s+${wordToken})*)\\b`, "gi");
+
+  let best: { amount: number; matched: string } | null = null;
+  let match: RegExpExecArray | null;
+
+  while ((match = phraseRegex.exec(text)) !== null) {
+    const phrase = match[1] ?? "";
+    const words = phrase.toLowerCase().split(/\s+/).filter(Boolean);
+    const hasMultiplier = words.some((w) =>
+      ["seribu", "ribu", "sejuta", "juta", "ratus", "seratus"].includes(w),
+    );
+    if (!hasMultiplier) continue;
+
+    const amount = parseIndonesianNumberWordsSegment(words);
+    if (amount >= 500 && (!best || amount > best.amount)) {
+      best = { amount, matched: phrase };
+    }
+  }
+
+  return best;
+}
+
 export function extractAmount(text: string): { amount: number; matched: string } | null {
   const regex =
     /(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d{1,3})?)\s*(juta|jt|ribu|rb|k)?\b/gi;
@@ -412,7 +533,11 @@ export function extractAmount(text: string): { amount: number; matched: string }
     }
   }
 
-  return best ? { amount: best.amount, matched: best.matched } : null;
+  if (best) {
+    return { amount: best.amount, matched: best.matched };
+  }
+
+  return extractSpokenIndonesianAmount(text);
 }
 
 function detectPaymentMethod(text: string): PaymentMethod {
@@ -802,6 +927,77 @@ function detectChartRequest(text: string): ChatTurn | null {
   };
 }
 
+function detectChitchat(trimmed: string): ChatTurn | null {
+  const lower = trimmed.toLowerCase();
+
+  if (
+    /^(halo|hai|hi|hello|pagi|siang|sore|malam|assalamualaikum|permisi|tes|test|apa kabar|gimana kabarnya|halo apa kabar)[!.?\s]*$/i.test(
+      trimmed,
+    ) ||
+    /\b(apa kabar|gimana kabar)\b/i.test(lower)
+  ) {
+    return {
+      intent: "chitchat",
+      reply:
+        "Halo! Saya siap bantu catat pengeluaran/pemasukan dan cek kondisi keuanganmu. Ketik atau ucapkan saja transaksinya, misalnya *\"kopi 24rb qris\"*, atau tanya *\"keuanganku bulan ini aman?\"*.",
+      transactions: [],
+      suggestedFollowUps: [
+        "kopi 24rb qris",
+        "Bulan ini paling boros di mana?",
+        "Kasih saran penghematan praktis",
+      ],
+      providerUsed: "rule-based",
+    };
+  }
+
+  if (
+    /^(terima kasih|makasih|makasi|thanks|thank you|thx|oke|ok|siap|sip|mantap|bagus|keren|baik)(\s+(ya|bang|min|kak|bot))?[!.?\s]*$/i.test(
+      trimmed,
+    )
+  ) {
+    return {
+      intent: "chitchat",
+      reply:
+        "Sama-sama! Kalau ada transaksi baru atau mau cek ringkasan bulan ini, tinggal kirim saja ya.",
+      transactions: [],
+      suggestedFollowUps: [
+        "rekap bulan ini",
+        "makan siang 25rb cash",
+      ],
+      providerUsed: "rule-based",
+    };
+  }
+
+  if (
+    /\b(kamu siapa|siapa kamu|bisa apa|apa saja fitur|cara pakai|gimana pakai|panduan|bantuan|help)\b/i.test(
+      lower,
+    )
+  ) {
+    return {
+      intent: "chitchat",
+      reply:
+        "Saya **Terai Pocket**, asisten pencatatan keuangan harian. Kamu bisa:\n- Catat transaksi cepat: *\"kopi 24rb qris\"* atau *\"gajian 6,5jt\"*\n- Tanya ringkasan & saran: *\"bulan ini paling boros di mana?\"*\n- Tambah grafik di tab Laporan: *\"tambah chart mingguan\"*",
+      transactions: [],
+      suggestedFollowUps: [
+        "rekap bulan ini",
+        "tambah chart top 5 pengeluaran terbesar",
+      ],
+      providerUsed: "rule-based",
+    };
+  }
+
+  return null;
+}
+
+function isMetaLoggingIntent(text: string): boolean {
+  const lower = text.toLowerCase();
+  return (
+    /\b(mau|ingin|pengen|cara|tolong|bantu|gimana)\s+(catat|nyatat|mencatat|input|masukkin|tulis)\b/.test(
+      lower,
+    ) && !/\b(kopi|makan|minum|beli|bayar|bensin|kos|listrik|gaji|bonus)\b/.test(lower)
+  );
+}
+
 export function parseWithRules(params: {
   message: string;
   todayIso: string;
@@ -827,32 +1023,49 @@ export function parseWithRules(params: {
   if (pendingDraft) {
     const resolved = tryResolvePendingDraft(trimmed, pendingDraft);
     if (resolved) return resolved;
+
+    // Avoid creating duplicate amount=0 draft if user only replies "pengeluaran"/"pemasukan"
+    if (
+      pendingDraft.amount <= 0 &&
+      /^(masuk|pemasukan|income|keluar|pengeluaran|expense)[!.?\s]*$/i.test(trimmed)
+    ) {
+      return {
+        intent: "clarify_transaction",
+        reply: `Oke, untuk **"${pendingDraft.note}"** nominalnya berapa rupiah?`,
+        transactions: [],
+        clarificationQuestion: `Nominal untuk "${pendingDraft.note}" berapa rupiah?`,
+        suggestedFollowUps: ["25rb", "50rb qris"],
+        providerUsed: "rule-based",
+      };
+    }
   }
 
-  // 3. Check greeting / help
-  if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|tes|test|help|bantuan)[!.?\s]*$/i.test(trimmed)) {
-    return {
-      intent: "chitchat",
-      reply:
-        "Halo! Kirim saja transaksi singkatmu, misalnya *\"kopi 24rb qris\"*, *\"bayar kos 800k\"*, atau *\"gajian 6,5jt\"*. Kamu juga bisa tanya *\"bulan ini paling boros di mana?\"*.",
-      transactions: [],
-      suggestedFollowUps: [
-        "kopi 24rb qris",
-        "Bulan ini paling boros di mana?",
-        "Kasih saran penghematan praktis",
-      ],
-      providerUsed: "rule-based",
-    };
+  // 3. Check greeting / gratitude / help / capability questions
+  const chitchatTurn = detectChitchat(trimmed);
+  if (chitchatTurn) {
+    return chitchatTurn;
   }
 
   // 4. Summary / advice questions (only when no obvious transaction amount is included)
   const hasAmount = extractAmount(trimmed) !== null;
   const wantsAdvice = ADVICE_KEYWORDS.some((kw) => lower.includes(kw));
   const wantsQuery = QUERY_KEYWORDS.some((kw) => lower.includes(kw));
-  const isQuestion = trimmed.includes("?") || /^(berapa|dimana|di mana|apa|kenapa|gimana|bagaimana)\b/i.test(trimmed);
+  const isQuestion = trimmed.includes("?") || /^(berapa|dimana|di mana|apa|apakah|kenapa|gimana|bagaimana|cek)\b/i.test(trimmed);
 
   if ((wantsAdvice || wantsQuery) && (!hasAmount || isQuestion)) {
     return buildSummaryReply(summarySnapshot, wantsAdvice);
+  }
+
+  // 4b. Meta request like "saya mau catat pengeluaran" without item/amount
+  if (!hasAmount && isMetaLoggingIntent(trimmed)) {
+    return {
+      intent: "chitchat",
+      reply:
+        "Silakan langsung tulis atau ucapkan transaksi dan nominalnya, misalnya *\"makan siang 25rb cash\"* atau *\"gajian 6,5jt\"*.",
+      transactions: [],
+      suggestedFollowUps: ["makan siang 25rb cash", "kopi 24rb qris"],
+      providerUsed: "rule-based",
+    };
   }
 
   // 5. Parse transaction(s)

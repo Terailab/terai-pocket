@@ -176,7 +176,7 @@ export function ReportCharts({
   return (
     <div className="space-y-4">
       {/* Row 1: Wide Daily / Cumulative Flow Chart */}
-      <div className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70">
+      <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
@@ -325,7 +325,7 @@ export function ReportCharts({
       {/* Row 2: Category Donut + Payment Methods */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
         {/* Donut Card (3 cols) */}
-        <div className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 md:col-span-3">
+        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-3">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
@@ -445,7 +445,7 @@ export function ReportCharts({
         </div>
 
         {/* Payment Methods Card (2 cols) */}
-        <div className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70 md:col-span-2">
+        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-2">
           <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
             Cara bayar favorit
           </h2>

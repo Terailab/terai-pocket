@@ -110,8 +110,8 @@ function ChartBody({
 
   if (chart.chartType === "donut") {
     return (
-      <div className="flex h-[200px] items-center gap-3">
-        <div className="relative h-[180px] w-[180px] shrink-0">
+      <div className="flex flex-col items-center gap-3 sm:h-[200px] sm:flex-row">
+        <div className="relative h-[160px] w-[160px] shrink-0 sm:h-[180px] sm:w-[180px]">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -334,7 +334,7 @@ export function CustomChartGrid({
       </div>
 
       {charts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300/90 bg-white/70 p-4">
+        <div className="rounded-xl border border-dashed border-zinc-300/90 bg-white/70 p-4">
           <p className="text-[12px] text-zinc-500">
             Belum ada chart tambahan. Coba kirim salah satu contoh ini di Chat:
           </p>
@@ -363,7 +363,7 @@ export function CustomChartGrid({
             return (
               <div
                 key={chart.id}
-                className="rounded-2xl bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] ring-1 ring-zinc-200/70"
+                className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

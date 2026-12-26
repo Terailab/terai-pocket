@@ -64,7 +64,10 @@ export type LlmProvider = z.infer<typeof ProviderSchema>;
 
 export const TransactionDraftSchema = z.object({
   type: TransactionTypeSchema,
-  amount: z.number().finite().nonnegative().max(1_000_000_000_000),
+  amount: z.preprocess(
+    (val) => (val === null || val === undefined ? 0 : val),
+    z.number().finite().nonnegative().max(1_000_000_000_000),
+  ),
   category: TransactionCategorySchema,
   paymentMethod: PaymentMethodSchema,
   note: z.string().trim().min(1).max(160),
