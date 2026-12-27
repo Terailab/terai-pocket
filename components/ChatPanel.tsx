@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import type { ChatAttachment, ChatMessage } from "@/lib/schema";
+import { expandFollowUpPrompt } from "@/lib/follow-up-prompts";
 import { useSpeechRecognition } from "@/lib/use-speech-recognition";
 import { CameraCaptureModal } from "./CameraCaptureModal";
 import { RichText } from "./RichText";
@@ -47,13 +48,6 @@ interface ChatPanelProps {
   onUndoCharts: (messageId: string, chartIds: string[]) => void;
   onOpenReport: () => void;
 }
-
-const SAMPLE_PROMPTS = [
-  "kopi 24rb qris",
-  "beli makan siang",
-  "tambah chart top 5 pengeluaran terbesar",
-  "Bulan ini paling boros di mana?",
-];
 
 function formatTime(iso: string): string {
   try {
@@ -265,6 +259,25 @@ export function ChatPanel({
     dragDepthRef.current = 0;
     setIsDraggingFile(false);
     addFiles(e.dataTransfer.files, "file");
+  };
+
+  const handleSelectFollowUp = (label: string) => {
+    const template = expandFollowUpPrompt(label);
+    setInput(template);
+    clearVoiceError();
+
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      const firstTokenStart = template.indexOf("[");
+      const firstTokenEnd = template.indexOf("]", firstTokenStart);
+      if (firstTokenStart !== -1 && firstTokenEnd !== -1) {
+        el.setSelectionRange(firstTokenStart, firstTokenEnd + 1);
+      } else {
+        el.setSelectionRange(template.length, template.length);
+      }
+    });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -495,7 +508,7 @@ export function ChatPanel({
                           key={prompt}
                           type="button"
                           disabled={isSending}
-                          onClick={() => onSend(prompt)}
+                          onClick={() => handleSelectFollowUp(prompt)}
                           className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                         >
                           {prompt}
@@ -522,20 +535,6 @@ export function ChatPanel({
       {/* Minimal Floating Composer */}
       <div className="border-t border-zinc-200/70 bg-[#f7f6f2]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5">
         <div className="mx-auto max-w-2xl">
-          <div className="mb-2 flex gap-1.5 overflow-x-auto pb-0.5">
-            {SAMPLE_PROMPTS.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                disabled={isSending}
-                onClick={() => onSend(chip)}
-                className="min-h-[34px] shrink-0 rounded-lg border border-zinc-200/90 bg-white px-3 py-1.5 text-[12px] text-zinc-600 transition hover:border-brand-300 hover:text-zinc-900 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
-
           {(isListening || voiceError) && (
             <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[12px]">
               {isListening ? (

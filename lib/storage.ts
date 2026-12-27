@@ -1,5 +1,6 @@
 import { StoredAppStateSchema, type StoredAppState } from "./schema";
 import { buildDemoState } from "./demo-data";
+import { FOLLOW_UP_TEMPLATES } from "./follow-up-prompts";
 
 const STORAGE_KEY = "terai-pocket:v0.1:state-v2";
 
@@ -56,9 +57,9 @@ export function clearAllAppState(): StoredAppState {
         intent: "chitchat",
         providerUsed: "rule-based",
         suggestedFollowUps: [
-          "gajian 6,5jt transfer",
-          "bayar kos 800rb",
-          "kopi 24rb qris",
+          FOLLOW_UP_TEMPLATES.logIncome.label,
+          FOLLOW_UP_TEMPLATES.logExpense.label,
+          FOLLOW_UP_TEMPLATES.monthlySummary.label,
         ],
       },
     ],

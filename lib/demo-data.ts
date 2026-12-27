@@ -1,5 +1,6 @@
 import type { ChatMessage, StoredAppState, Transaction } from "./schema";
 import { toIsoDate } from "./finance-engine";
+import { FOLLOW_UP_TEMPLATES } from "./follow-up-prompts";
 
 function daysAgoIso(baseDate: Date, daysAgo: number): string {
   const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
@@ -208,9 +209,9 @@ export function buildDemoState(referenceDate = new Date()): StoredAppState {
       intent: "chitchat",
       providerUsed: "rule-based",
       suggestedFollowUps: [
-        "Bulan ini paling boros di mana?",
-        "kopi 24rb qris",
-        "beli makan siang",
+        FOLLOW_UP_TEMPLATES.topSpending.label,
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+        FOLLOW_UP_TEMPLATES.logIncome.label,
       ],
     },
   ];

@@ -11,6 +11,7 @@ import {
   isInvestmentQuestion,
   parseWithRules,
 } from "./rule-based-parser";
+import { STANDARD_FOLLOW_UP_LABELS } from "./follow-up-prompts";
 
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
@@ -80,7 +81,8 @@ ATURAN WAJIB:
 9. Jangan isi field opsional dengan null; cukup hilangkan field opsional yang tidak digunakan.
 10. GUARDRAIL NON-INVESTASI: Jika user meminta rekomendasi saham, kripto, obligasi, reksa dana, forex, atau janji imbal hasil, set intent="refuse_investment", transactions=[], lalu tolak dengan ramah dan arahkan kembali ke kerapian arus kas.
 11. CUSTOM CHART (CHAT-TO-CHART): Jika user meminta menambahkan chart/grafik/diagram baru di tab Laporan, set intent="add_chart" dan isi "chartsToAdd" (maks 3) dengan chartType ("bar" | "line" | "area" | "donut") dan metric ("expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses"), opsional categoryFilter, limit (3-12), color hex. Jika user meminta menghapus chart, set intent="remove_chart" dan isi "removeChartQuery". JANGAN pernah membuat kode JavaScript/HTML.
-${pendingDraft ? `12. Ada pending draft yang menunggu klarifikasi: ${JSON.stringify(pendingDraft)}. Jika pesan user menjawab pertanyaan klarifikasi tersebut, set resolvesPendingDraft=true dan lengkapi transaksi dengan needsConfirmation=false.` : ""}
+12. REKOMENDASI TINDAK LANJUT (suggestedFollowUps): Selalu isi 2–3 rekomendasi singkat dari daftar standar berikut (JANGAN mencantumkan nominal spesifik seperti "24rb" atau "6,5jt"): ${STANDARD_FOLLOW_UP_LABELS.join(" | ")}.
+${pendingDraft ? `13. Ada pending draft yang menunggu klarifikasi: ${JSON.stringify(pendingDraft)}. Jika pesan user menjawab pertanyaan klarifikasi tersebut, set resolvesPendingDraft=true dan lengkapi transaksi dengan needsConfirmation=false.` : ""}
 
 FORMAT JSON:
 {

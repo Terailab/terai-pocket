@@ -33,6 +33,7 @@ import {
   saveAppState,
 } from "@/lib/storage";
 import { formatShortRupiah } from "@/lib/finance-engine";
+import { DEFAULT_FOLLOW_UPS, FOLLOW_UP_TEMPLATES } from "@/lib/follow-up-prompts";
 import { ChatPanel, type PendingAttachment } from "./ChatPanel";
 import { ReportDrawerTable } from "./ReportDrawerTable";
 
@@ -299,10 +300,15 @@ function PocketWorkspaceClient() {
       const prototypeReply: ChatMessage = {
         id: makeId("msg"),
         role: "assistant",
-        content: `Lampiran **${summaryLabel}** sudah diterima.\n\nPada versi prototype ini, **engine pembacaan struk & file belum diaktifkan** — jadi transaksi belum otomatis masuk ke Laporan. Untuk sementara, kamu tetap bisa mencatat lewat chat (contoh: *"belanja 85rb qris"*).`,
+        content: `Lampiran **${summaryLabel}** sudah diterima.\n\nPada versi prototype ini, **engine pembacaan struk & file belum diaktifkan** — jadi transaksi belum otomatis masuk ke Laporan. Untuk sementara, kamu tetap bisa mencatat lewat chat.`,
         timestamp: new Date().toISOString(),
         intent: "chitchat",
         providerUsed: "rule-based",
+        suggestedFollowUps: [
+          FOLLOW_UP_TEMPLATES.logExpense.label,
+          FOLLOW_UP_TEMPLATES.logIncome.label,
+          FOLLOW_UP_TEMPLATES.monthlySummary.label,
+        ],
       };
 
       setState((prev) => ({
@@ -420,7 +426,10 @@ function PocketWorkspaceClient() {
           undoTransactionIds: createdIds.length > 0 ? createdIds : undefined,
           undoChartIds: createdChartIds.length > 0 ? createdChartIds : undefined,
           draftTransactionIds: draftIds.length > 0 ? draftIds : undefined,
-          suggestedFollowUps: parsedTurn.suggestedFollowUps,
+          suggestedFollowUps:
+            parsedTurn.suggestedFollowUps && parsedTurn.suggestedFollowUps.length > 0
+              ? parsedTurn.suggestedFollowUps
+              : DEFAULT_FOLLOW_UPS,
           adviceTags: parsedTurn.adviceTags,
         };
 

@@ -11,6 +11,7 @@ import {
   type TransactionType,
 } from "./schema";
 import { formatRupiah } from "./finance-engine";
+import { FOLLOW_UP_TEMPLATES } from "./follow-up-prompts";
 
 const INVESTMENT_KEYWORDS = [
   "saham",
@@ -368,8 +369,8 @@ export function buildInvestmentRefusal(summary: SummarySnapshot): ChatTurn {
     reply: `Maaf, saya tidak bisa memberi saran investasi seperti saham, kripto, atau obligasi.\n\nSaya hanya membantu mencatat dan merapikan uang harianmu. ${safeTip}`,
     transactions: [],
     suggestedFollowUps: [
-      "Bulan ini paling boros di mana?",
-      "Kasih saran supaya lebih hemat",
+      FOLLOW_UP_TEMPLATES.topSpending.label,
+      FOLLOW_UP_TEMPLATES.savingAdvice.label,
     ],
     providerUsed: "rule-based",
   };
@@ -624,6 +625,7 @@ function cleanNote(raw: string, matchedAmount?: string): string {
     note = note.replace(matchedAmount, " ");
   }
   note = note
+    .replace(/^catat\s+(?:pengeluaran|pemasukan|transaksi)\s+/i, "")
     .replace(
       /\b(qris|cash|tunai|kontan|transfer|trf|tf|gopay|ovo|dana|shopeepay|spay|linkaja|debit|kemarin lusa|kemarin|hari ini|tadi pagi|tadi siang|tadi malam|tadi|barusan)\b/gi,
       " ",
@@ -647,7 +649,10 @@ function buildSummaryReply(summary: SummarySnapshot, isAdvice: boolean): ChatTur
       intent: isAdvice ? "advice" : "query_summary",
       reply: `Belum ada catatan di **${summary.monthLabel}**. Coba ketik misalnya *"gajian 6,5jt"* atau *"kopi 24rb qris"*.`,
       transactions: [],
-      suggestedFollowUps: ["gajian 6,5jt transfer", "makan siang 25rb tunai"],
+      suggestedFollowUps: [
+        FOLLOW_UP_TEMPLATES.logIncome.label,
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+      ],
       providerUsed: "rule-based",
     };
   }
@@ -686,8 +691,14 @@ function buildSummaryReply(summary: SummarySnapshot, isAdvice: boolean): ChatTur
     reply: lines.join("\n"),
     transactions: [],
     suggestedFollowUps: isAdvice
-      ? ["Bulan ini paling boros di mana?", "makan siang 25rb tunai"]
-      : ["Kasih saran supaya lebih hemat"],
+      ? [
+          FOLLOW_UP_TEMPLATES.topSpending.label,
+          FOLLOW_UP_TEMPLATES.logExpense.label,
+        ]
+      : [
+          FOLLOW_UP_TEMPLATES.savingAdvice.label,
+          FOLLOW_UP_TEMPLATES.logExpense.label,
+        ],
     providerUsed: "rule-based",
   };
 }
@@ -727,7 +738,10 @@ function tryResolvePendingDraft(
       reply: `Sudah dilengkapi! **${draft.note}** dicatat **${formatRupiah(draft.amount)}** (${draft.type === "income" ? "Uang masuk" : "Uang keluar"} · ${draft.category}).`,
       transactions: [draft],
       resolvesPendingDraft: true,
-      suggestedFollowUps: ["Bulan ini paling boros di mana?"],
+      suggestedFollowUps: [
+        FOLLOW_UP_TEMPLATES.topSpending.label,
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+      ],
       providerUsed: "rule-based",
     };
   }
@@ -800,7 +814,10 @@ function detectChartRequest(text: string): ChatTurn | null {
         : "Oke, saya hapus chart tambahan terakhir dari tab Laporan.",
       transactions: [],
       removeChartQuery: query || "__last__",
-      suggestedFollowUps: ["tambah chart mingguan", "Bulan ini paling boros di mana?"],
+      suggestedFollowUps: [
+        FOLLOW_UP_TEMPLATES.addChart.label,
+        FOLLOW_UP_TEMPLATES.topSpending.label,
+      ],
       providerUsed: "rule-based",
     };
   }
@@ -920,8 +937,8 @@ function detectChartRequest(text: string): ChatTurn | null {
     transactions: [],
     chartsToAdd: [chart],
     suggestedFollowUps: [
-      "tambah chart top 5 pengeluaran terbesar",
-      "tambah chart mingguan",
+      FOLLOW_UP_TEMPLATES.addChart.label,
+      FOLLOW_UP_TEMPLATES.monthlySummary.label,
     ],
     providerUsed: "rule-based",
   };
@@ -942,9 +959,9 @@ function detectChitchat(trimmed: string): ChatTurn | null {
         "Halo! Saya siap bantu catat pengeluaran/pemasukan dan cek kondisi keuanganmu. Ketik atau ucapkan saja transaksinya, misalnya *\"kopi 24rb qris\"*, atau tanya *\"keuanganku bulan ini aman?\"*.",
       transactions: [],
       suggestedFollowUps: [
-        "kopi 24rb qris",
-        "Bulan ini paling boros di mana?",
-        "Kasih saran penghematan praktis",
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+        FOLLOW_UP_TEMPLATES.topSpending.label,
+        FOLLOW_UP_TEMPLATES.savingAdvice.label,
       ],
       providerUsed: "rule-based",
     };
@@ -961,8 +978,8 @@ function detectChitchat(trimmed: string): ChatTurn | null {
         "Sama-sama! Kalau ada transaksi baru atau mau cek ringkasan bulan ini, tinggal kirim saja ya.",
       transactions: [],
       suggestedFollowUps: [
-        "rekap bulan ini",
-        "makan siang 25rb cash",
+        FOLLOW_UP_TEMPLATES.monthlySummary.label,
+        FOLLOW_UP_TEMPLATES.logExpense.label,
       ],
       providerUsed: "rule-based",
     };
@@ -979,8 +996,8 @@ function detectChitchat(trimmed: string): ChatTurn | null {
         "Saya **Terai Pocket**, asisten pencatatan keuangan harian. Kamu bisa:\n- Catat transaksi cepat: *\"kopi 24rb qris\"* atau *\"gajian 6,5jt\"*\n- Tanya ringkasan & saran: *\"bulan ini paling boros di mana?\"*\n- Tambah grafik di tab Laporan: *\"tambah chart mingguan\"*",
       transactions: [],
       suggestedFollowUps: [
-        "rekap bulan ini",
-        "tambah chart top 5 pengeluaran terbesar",
+        FOLLOW_UP_TEMPLATES.monthlySummary.label,
+        FOLLOW_UP_TEMPLATES.addChart.label,
       ],
       providerUsed: "rule-based",
     };
@@ -1034,7 +1051,7 @@ export function parseWithRules(params: {
         reply: `Oke, untuk **"${pendingDraft.note}"** nominalnya berapa rupiah?`,
         transactions: [],
         clarificationQuestion: `Nominal untuk "${pendingDraft.note}" berapa rupiah?`,
-        suggestedFollowUps: ["25rb", "50rb qris"],
+        suggestedFollowUps: [FOLLOW_UP_TEMPLATES.fillAmount.label],
         providerUsed: "rule-based",
       };
     }
@@ -1063,7 +1080,10 @@ export function parseWithRules(params: {
       reply:
         "Silakan langsung tulis atau ucapkan transaksi dan nominalnya, misalnya *\"makan siang 25rb cash\"* atau *\"gajian 6,5jt\"*.",
       transactions: [],
-      suggestedFollowUps: ["makan siang 25rb cash", "kopi 24rb qris"],
+      suggestedFollowUps: [
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+        FOLLOW_UP_TEMPLATES.logIncome.label,
+      ],
       providerUsed: "rule-based",
     };
   }
@@ -1136,8 +1156,11 @@ export function parseWithRules(params: {
       clarificationQuestion,
       suggestedFollowUps:
         firstDraft.amount <= 0
-          ? ["25rb", "50rb qris"]
-          : ["pengeluaran", "pemasukan"],
+          ? [FOLLOW_UP_TEMPLATES.fillAmount.label]
+          : [
+              FOLLOW_UP_TEMPLATES.markExpense.label,
+              FOLLOW_UP_TEMPLATES.markIncome.label,
+            ],
       providerUsed: "rule-based",
     };
   }
@@ -1156,8 +1179,9 @@ export function parseWithRules(params: {
       reply: `${plural}:\n${summaryLines.join("\n")}`,
       transactions: drafts,
       suggestedFollowUps: [
-        "Bulan ini paling boros di mana?",
-        "Kasih saran supaya lebih hemat",
+        FOLLOW_UP_TEMPLATES.logExpense.label,
+        FOLLOW_UP_TEMPLATES.topSpending.label,
+        FOLLOW_UP_TEMPLATES.savingAdvice.label,
       ],
       providerUsed: "rule-based",
     };
@@ -1170,8 +1194,8 @@ export function parseWithRules(params: {
       "Aku belum menangkap nominal atau transaksi dari pesan itu. Coba tulis contoh seperti *\"makan siang 25rb cash\"*, *\"bayar kos 800k\"*, atau tanya *\"rekap bulan ini\"*.",
     transactions: [],
     suggestedFollowUps: [
-      "makan siang 25rb cash",
-      "rekap bulan ini",
+      FOLLOW_UP_TEMPLATES.logExpense.label,
+      FOLLOW_UP_TEMPLATES.monthlySummary.label,
     ],
     providerUsed: "rule-based",
   };
