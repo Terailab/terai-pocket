@@ -1,11 +1,26 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #f7f6f2;
   --foreground: #18181b;
   --surface-card: #ffffff;
   --border-hairline: #e4e4e7;
   --accent-primary: #422AF8;
+  --chart-grid: #f1f5f9;
+  --chart-tick: #71717a;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f0f13;
+  --foreground: #f4f4f5;
+  --surface-card: #18181f;
+  --border-hairline: #27272f;
+  --accent-primary: #422AF8;
+  --chart-grid: #272732;
+  --chart-tick: #a1a1aa;
 }
 
 @theme inline {
@@ -58,4 +73,12 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
 }

@@ -69,27 +69,27 @@ function FlowTooltip({
   if (!point) return null;
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2.5 text-[12px] shadow-lg backdrop-blur">
-      <p className="font-semibold text-zinc-900">{formatDateId(point.isoDate)}</p>
+    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2.5 text-[12px] shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-[#18181f]/95">
+      <p className="font-semibold text-zinc-900 dark:text-zinc-100">{formatDateId(point.isoDate)}</p>
       <div className="mt-1.5 space-y-1">
         {mode === "cumulative" ? (
           <>
             <div className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 text-zinc-600">
+              <span className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <span className="h-2 w-2 rounded-full bg-brand-500" />
                 Total keluar
               </span>
-              <span className="font-semibold text-zinc-900 tabular-nums">
+              <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                 {formatRupiah(point.cumulativeExpense)}
               </span>
             </div>
             {point.idealBudgetPace > 0 && (
               <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                <span className="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                   <span className="h-0.5 w-2.5 rounded-full bg-zinc-400" />
                   Batas ideal
                 </span>
-                <span className="font-medium text-zinc-600 tabular-nums">
+                <span className="font-medium text-zinc-600 tabular-nums dark:text-zinc-300">
                   {formatRupiah(point.idealBudgetPace)}
                 </span>
               </div>
@@ -98,20 +98,20 @@ function FlowTooltip({
         ) : (
           <>
             <div className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 text-zinc-600">
+              <span className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <span className="h-2 w-2 rounded-full bg-brand-500" />
                 Masuk
               </span>
-              <span className="font-semibold text-brand-600 tabular-nums">
+              <span className="font-semibold text-brand-600 tabular-nums dark:text-[#9f91ff]">
                 {formatRupiah(point.income)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="inline-flex items-center gap-1.5 text-zinc-600">
+              <span className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
                 <span className="h-2 w-2 rounded-full bg-rose-400" />
                 Keluar
               </span>
-              <span className="font-semibold text-zinc-900 tabular-nums">
+              <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                 {formatRupiah(point.expense)}
               </span>
             </div>
@@ -142,17 +142,17 @@ function DonutTooltip({
   if (!active || !payload || !payload[0]?.payload) return null;
   const item = payload[0].payload;
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur">
-      <div className="flex items-center gap-1.5 font-semibold text-zinc-900">
+    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-[#18181f]/95">
+      <div className="flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
         <span
           className="h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: item.color }}
         />
         {item.category}
       </div>
-      <p className="mt-1 font-semibold text-zinc-800 tabular-nums">
+      <p className="mt-1 font-semibold text-zinc-800 tabular-nums dark:text-zinc-200">
         {formatRupiah(item.total)}{" "}
-        <span className="font-normal text-zinc-500">
+        <span className="font-normal text-zinc-500 dark:text-zinc-400">
           ({item.sharePercent.toFixed(0)}% · {item.count}×)
         </span>
       </p>
@@ -176,29 +176,29 @@ export function ReportCharts({
   return (
     <div className="space-y-4">
       {/* Row 1: Wide Daily / Cumulative Flow Chart */}
-      <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5">
+      <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-[#18181f]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
+            <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
               {flowMode === "cumulative"
                 ? "Jejak pengeluaran bulan ini"
                 : "Keluar masuk per hari"}
             </h2>
-            <p className="mt-0.5 text-[12px] text-zinc-500">
+            <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
               {flowMode === "cumulative"
                 ? "Bandingkan garis ungu dengan garis putus-putus batas ideal"
                 : "Lihat tanggal mana yang paling ramai dan paling tenang"}
             </p>
           </div>
 
-          <div className="inline-flex rounded-full bg-zinc-100 p-0.5 ring-1 ring-zinc-200/60">
+          <div className="inline-flex rounded-full bg-zinc-100 p-0.5 ring-1 ring-zinc-200/60 dark:bg-zinc-800/80 dark:ring-zinc-700/60">
             <button
               type="button"
               onClick={() => setFlowMode("cumulative")}
               className={`rounded-full px-3 py-1 text-[11px] font-medium transition cursor-pointer ${
                 flowMode === "cumulative"
-                  ? "bg-white text-zinc-900 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "bg-white text-zinc-900 shadow-xs dark:bg-[#18181f] dark:text-zinc-100"
+                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
               }`}
             >
               Kumulatif
@@ -208,8 +208,8 @@ export function ReportCharts({
               onClick={() => setFlowMode("daily")}
               className={`rounded-full px-3 py-1 text-[11px] font-medium transition cursor-pointer ${
                 flowMode === "daily"
-                  ? "bg-white text-zinc-900 shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "bg-white text-zinc-900 shadow-xs dark:bg-[#18181f] dark:text-zinc-100"
+                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
               }`}
             >
               Per hari
@@ -237,20 +237,20 @@ export function ReportCharts({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#f1f5f9"
+                  stroke="var(--chart-grid)"
                 />
                 <XAxis
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#71717a", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                   interval="preserveStartEnd"
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={shortAxisTick}
-                  tick={{ fill: "#71717a", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <Tooltip content={<FlowTooltip mode="cumulative" />} />
                 {summary.budgetBase > 0 && (
@@ -289,19 +289,19 @@ export function ReportCharts({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#f1f5f9"
+                  stroke="var(--chart-grid)"
                 />
                 <XAxis
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#71717a", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={shortAxisTick}
-                  tick={{ fill: "#71717a", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <Tooltip content={<FlowTooltip mode="daily" />} />
                 <Bar
@@ -325,13 +325,13 @@ export function ReportCharts({
       {/* Row 2: Category Donut + Payment Methods */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
         {/* Donut Card (3 cols) */}
-        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-3">
+        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-3 dark:border-zinc-800 dark:bg-[#18181f]">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
+              <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                 Uangnya pergi ke mana?
               </h2>
-              <p className="mt-0.5 text-[12px] text-zinc-500">
+              <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
                 Klik kategori untuk menyaring daftar di bawah
               </p>
             </div>
@@ -339,7 +339,7 @@ export function ReportCharts({
               <button
                 type="button"
                 onClick={() => onSelectCategory("all")}
-                className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-200 cursor-pointer"
+                className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-200 cursor-pointer dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               >
                 Reset
               </button>
@@ -397,7 +397,7 @@ export function ReportCharts({
                   <span className="text-[10px] font-medium text-zinc-400">
                     Total keluar
                   </span>
-                  <span className="mt-0.5 text-[15px] font-bold tracking-tight text-zinc-900 tabular-nums">
+                  <span className="mt-0.5 text-[15px] font-bold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-100">
                     {formatShortRupiah(summary.expense)}
                   </span>
                 </div>
@@ -417,8 +417,8 @@ export function ReportCharts({
                       }
                       className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-[12px] transition cursor-pointer ${
                         isActive
-                          ? "bg-zinc-100 ring-1 ring-zinc-300"
-                          : "hover:bg-zinc-50"
+                          ? "bg-zinc-100 ring-1 ring-zinc-300 dark:bg-zinc-800 dark:ring-zinc-600"
+                          : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
                       } ${isDimmed ? "opacity-45" : "opacity-100"}`}
                     >
                       <span className="flex min-w-0 items-center gap-2">
@@ -426,12 +426,12 @@ export function ReportCharts({
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="truncate font-medium text-zinc-700">
+                        <span className="truncate font-medium text-zinc-700 dark:text-zinc-300">
                           {item.category}
                         </span>
                       </span>
-                      <span className="shrink-0 tabular-nums text-zinc-500">
-                        <strong className="font-semibold text-zinc-800">
+                      <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
+                        <strong className="font-semibold text-zinc-800 dark:text-zinc-100">
                           {formatShortRupiah(item.total)}
                         </strong>{" "}
                         · {item.sharePercent.toFixed(0)}%
@@ -445,11 +445,11 @@ export function ReportCharts({
         </div>
 
         {/* Payment Methods Card (2 cols) */}
-        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-2">
-          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
+        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-2 dark:border-zinc-800 dark:bg-[#18181f]">
+          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Cara bayar favorit
           </h2>
-          <p className="mt-0.5 text-[12px] text-zinc-500">
+          <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
             Yang paling sering kamu pakai
           </p>
 
@@ -462,19 +462,19 @@ export function ReportCharts({
               {insights.paymentBreakdown.map((item) => (
                 <div key={item.method}>
                   <div className="flex items-center justify-between text-[12px]">
-                    <span className="font-medium text-zinc-800">
+                    <span className="font-medium text-zinc-800 dark:text-zinc-200">
                       {item.method === "Tidak diketahui"
                         ? "Belum diisi"
                         : item.method}{" "}
-                      <span className="font-normal text-zinc-400">
+                      <span className="font-normal text-zinc-400 dark:text-zinc-500">
                         ({item.count}×)
                       </span>
                     </span>
-                    <span className="font-semibold text-zinc-900 tabular-nums">
+                    <span className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
                       {formatShortRupiah(item.total)}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{

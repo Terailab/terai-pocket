@@ -293,7 +293,7 @@ export function ChatPanel({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="relative flex h-full flex-col bg-[#f7f6f2]"
+      className="relative flex h-full flex-col bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]"
     >
       {/* Hidden File & Camera Fallback Inputs */}
       <input
@@ -321,15 +321,15 @@ export function ChatPanel({
 
       {/* Drag & Drop Overlay */}
       {isDraggingFile && (
-        <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-[#f7f6f2]/85 p-6 backdrop-blur-xs">
-          <div className="flex w-full max-w-md flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-brand-500 bg-brand-50/90 px-6 py-10 text-center">
+        <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-[#f7f6f2]/85 p-6 backdrop-blur-xs dark:bg-[#0f0f13]/85">
+          <div className="flex w-full max-w-md flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-brand-500 bg-brand-50/90 px-6 py-10 text-center dark:bg-brand-600/15">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white">
               <Paperclip className="h-5 w-5" />
             </div>
-            <p className="text-[14px] font-semibold text-zinc-900">
+            <p className="text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
               Lepaskan file di sini
             </p>
-            <p className="text-[12px] text-zinc-600">
+            <p className="text-[12px] text-zinc-600 dark:text-zinc-300">
               Foto struk, gambar, PDF, atau CSV (maks. 4 lampiran)
             </p>
           </div>
@@ -359,7 +359,7 @@ export function ChatPanel({
                   className={`max-w-[88%] rounded-xl px-3.5 py-2.5 sm:max-w-[78%] sm:px-4 sm:py-3 ${
                     isUser
                       ? "rounded-br-xs bg-brand-600 text-white"
-                      : "rounded-bl-xs border border-zinc-200/90 bg-white text-zinc-800"
+                      : "rounded-bl-xs border border-zinc-200/90 bg-white text-zinc-800 dark:border-zinc-800 dark:bg-[#18181f] dark:text-zinc-200"
                   }`}
                 >
                   {isUser ? (
@@ -463,15 +463,15 @@ export function ChatPanel({
 
                   {/* Clean inline actions after logging or adding chart */}
                   {(hasUndo || hasChartUndo) && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-2 text-[12px]">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-2 text-[12px] dark:border-zinc-800">
                       {msg.undone ? (
-                        <span className="text-zinc-400">Dibatalkan</span>
+                        <span className="text-zinc-400 dark:text-zinc-500">Dibatalkan</span>
                       ) : (
                         <>
                           <button
                             type="button"
                             onClick={onOpenReport}
-                            className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer dark:text-[#9f91ff]"
                           >
                             Lihat di Laporan
                             <ArrowRight className="h-3 w-3" />
@@ -483,7 +483,7 @@ export function ChatPanel({
                                 ? onUndoCharts(msg.id, msg.undoChartIds ?? [])
                                 : onUndo(msg.id, msg.undoTransactionIds ?? [])
                             }
-                            className="inline-flex items-center gap-1 text-zinc-500 transition hover:text-rose-600 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-zinc-500 transition hover:text-rose-600 cursor-pointer dark:text-zinc-400 dark:hover:text-rose-400"
                           >
                             <Undo2 className="h-3 w-3" />
                             Batalkan
@@ -494,7 +494,7 @@ export function ChatPanel({
                   )}
                 </div>
 
-                <span className="mt-1 px-1 text-[11px] text-zinc-500">
+                <span className="mt-1 px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                   {formatTime(msg.timestamp)}
                 </span>
 
@@ -509,7 +509,7 @@ export function ChatPanel({
                           type="button"
                           disabled={isSending}
                           onClick={() => handleSelectFollowUp(prompt)}
-                          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer dark:bg-[#18181f] dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-brand-600/20 dark:hover:text-[#b4a9ff] dark:hover:ring-brand-500/40"
                         >
                           {prompt}
                         </button>
@@ -522,7 +522,7 @@ export function ChatPanel({
 
           {isSending && (
             <div className="flex items-start">
-              <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[13px] text-zinc-500 ring-1 ring-zinc-200/70">
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[13px] text-zinc-500 ring-1 ring-zinc-200/70 dark:bg-[#18181f] dark:text-zinc-400 dark:ring-zinc-800">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
                 Sedang mencatat...
               </div>
@@ -533,12 +533,12 @@ export function ChatPanel({
       </div>
 
       {/* Minimal Floating Composer */}
-      <div className="border-t border-zinc-200/70 bg-[#f7f6f2]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5">
+      <div className="border-t border-zinc-200/70 bg-[#f7f6f2]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5 dark:border-zinc-800/80 dark:bg-[#0f0f13]/95 sm:dark:bg-transparent">
         <div className="mx-auto max-w-2xl">
           {(isListening || voiceError) && (
-            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[12px]">
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[12px] dark:border-zinc-800 dark:bg-[#18181f]">
               {isListening ? (
-                <div className="flex min-w-0 items-center gap-2 text-zinc-700">
+                <div className="flex min-w-0 items-center gap-2 text-zinc-700 dark:text-zinc-200">
                   <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-500" />
                   <span className="truncate">
                     {interimTranscript
@@ -547,13 +547,13 @@ export function ChatPanel({
                   </span>
                 </div>
               ) : (
-                <span className="text-rose-600">{voiceError}</span>
+                <span className="text-rose-600 dark:text-rose-400">{voiceError}</span>
               )}
               {voiceError && !isListening && (
                 <button
                   type="button"
                   onClick={clearVoiceError}
-                  className="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-zinc-800 cursor-pointer"
+                  className="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-zinc-800 cursor-pointer dark:text-zinc-400 dark:hover:text-zinc-200"
                 >
                   Tutup
                 </button>
@@ -569,7 +569,7 @@ export function ChatPanel({
                     att.kind === "image" && att.previewUrl ? (
                       <div
                         key={att.id}
-                        className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs"
+                        className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-700 dark:bg-[#18181f]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -594,16 +594,16 @@ export function ChatPanel({
                     ) : (
                       <div
                         key={att.id}
-                        className="flex h-16 max-w-[200px] shrink-0 items-center gap-2 rounded-xl border border-zinc-200 bg-white pl-2.5 pr-2 shadow-xs"
+                        className="flex h-16 max-w-[200px] shrink-0 items-center gap-2 rounded-xl border border-zinc-200 bg-white pl-2.5 pr-2 shadow-xs dark:border-zinc-700 dark:bg-[#18181f]"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-[#9f91ff]">
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[12px] font-medium text-zinc-800">
+                          <p className="truncate text-[12px] font-medium text-zinc-800 dark:text-zinc-100">
                             {att.name}
                           </p>
-                          <p className="text-[11px] text-zinc-500">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                             {formatFileSize(att.size)}
                           </p>
                         </div>
@@ -611,7 +611,7 @@ export function ChatPanel({
                           type="button"
                           onClick={() => removePendingAttachment(att.id)}
                           aria-label={`Hapus ${att.name}`}
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -622,7 +622,7 @@ export function ChatPanel({
               )}
 
               {attachError && (
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-200/80 bg-rose-50 px-3 py-1.5 text-[12px] text-rose-700">
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-200/80 bg-rose-50 px-3 py-1.5 text-[12px] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
                   <span>{attachError}</span>
                   <button
                     type="button"
@@ -638,7 +638,7 @@ export function ChatPanel({
 
           <form
             onSubmit={handleSubmit}
-            className="relative flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-brand-600"
+            className="relative flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-brand-600 dark:border-zinc-800 dark:bg-[#18181f] dark:focus-within:border-brand-500"
           >
             {/* Attachment Popover Button */}
             <div ref={attachMenuRef} data-no-swipe className="relative shrink-0">
@@ -651,8 +651,8 @@ export function ChatPanel({
                 aria-haspopup="menu"
                 className={`flex h-10 w-10 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:opacity-40 sm:h-11 sm:w-11 ${
                   attachMenuOpen
-                    ? "bg-brand-50 text-brand-600"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
+                    ? "bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-[#b4a9ff]"
+                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
                 }`}
               >
                 <Plus
@@ -665,7 +665,7 @@ export function ChatPanel({
               {attachMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-60 rounded-2xl border border-zinc-200/90 bg-white p-1.5 shadow-xl"
+                  className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-60 rounded-2xl border border-zinc-200/90 bg-white p-1.5 shadow-xl dark:border-zinc-800 dark:bg-[#18181f] dark:shadow-black/50"
                 >
                   <button
                     type="button"
@@ -674,16 +674,16 @@ export function ChatPanel({
                       setAttachMenuOpen(false);
                       setCameraOpen(true);
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-brand-50 cursor-pointer"
+                    className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-brand-50 cursor-pointer dark:hover:bg-brand-600/15"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-[#9f91ff]">
                       <Camera className="h-4.5 w-4.5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-zinc-900">
+                      <span className="block text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
                         Kamera
                       </span>
-                      <span className="block text-[11px] text-zinc-500">
+                      <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                         Foto struk atau nota
                       </span>
                     </span>
@@ -696,22 +696,22 @@ export function ChatPanel({
                       setAttachMenuOpen(false);
                       fileInputRef.current?.click();
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-zinc-50 cursor-pointer"
+                    className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-zinc-50 cursor-pointer dark:hover:bg-zinc-800/80"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       <Paperclip className="h-4.5 w-4.5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-zinc-900">
+                      <span className="block text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
                         Unggah file
                       </span>
-                      <span className="block text-[11px] text-zinc-500">
+                      <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                         Gambar, PDF, atau CSV
                       </span>
                     </span>
                   </button>
 
-                  <p className="mt-1 border-t border-zinc-100 px-2.5 pb-1 pt-1.5 text-[10px] text-zinc-400">
+                  <p className="mt-1 border-t border-zinc-100 px-2.5 pb-1 pt-1.5 text-[10px] text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
                     Prototype UI · maks. {MAX_ATTACHMENTS} file (10 MB)
                   </p>
                 </div>
@@ -725,7 +725,7 @@ export function ChatPanel({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Catat di sini..."
-              className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:px-3"
+              className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:px-3 dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
             <button
               type="button"
@@ -745,7 +745,7 @@ export function ChatPanel({
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11 ${
                 isListening
                   ? "bg-rose-500 text-white hover:bg-rose-600"
-                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
               }`}
             >
               {isListening ? (
@@ -759,14 +759,14 @@ export function ChatPanel({
               disabled={
                 (!input.trim() && pendingAttachments.length === 0) || isSending
               }
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer sm:h-11 sm:w-11"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer sm:h-11 sm:w-11 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-600"
               aria-label="Kirim pesan"
             >
               <Send className="h-4.5 w-4.5" />
             </button>
           </form>
 
-          <p className="mt-2 hidden text-center text-[11px] text-zinc-500 sm:block">
+          <p className="mt-2 hidden text-center text-[11px] text-zinc-500 sm:block dark:text-zinc-500">
             Catatan tersimpan di perangkat ini · Hanya untuk atur uang harian
           </p>
         </div>

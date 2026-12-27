@@ -11,7 +11,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     const key = `${keyPrefix}-${idx}`;
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={key} className="font-semibold text-zinc-900">
+        <strong key={key} className="font-semibold text-zinc-900 dark:text-zinc-100">
           {part.slice(2, -2)}
         </strong>
       );
@@ -27,7 +27,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       return (
         <code
           key={key}
-          className="rounded bg-zinc-200/70 px-1 py-0.5 font-mono text-[12px] text-zinc-800"
+          className="rounded bg-zinc-200/70 px-1 py-0.5 font-mono text-[12px] text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
         >
           {part.slice(1, -1)}
         </code>
@@ -45,7 +45,7 @@ export function RichText({ content }: { content: string }) {
   const flushList = (keyIdx: number) => {
     if (listItems.length === 0) return;
     blocks.push(
-      <ul key={`ul-${keyIdx}`} className="my-1.5 space-y-1 pl-4 list-disc marker:text-brand-600">
+      <ul key={`ul-${keyIdx}`} className="my-1.5 space-y-1 pl-4 list-disc marker:text-brand-600 dark:marker:text-[#9f91ff]">
         {listItems.map((item, i) => (
           <li key={`li-${keyIdx}-${i}`} className="leading-relaxed">
             {renderInline(item, `li-${keyIdx}-${i}`)}
@@ -79,5 +79,5 @@ export function RichText({ content }: { content: string }) {
 
   flushList(lines.length);
 
-  return <div className="space-y-0.5 text-[14px] text-zinc-700">{blocks}</div>;
+  return <div className="space-y-0.5 text-[14px] text-zinc-700 dark:text-zinc-300">{blocks}</div>;
 }

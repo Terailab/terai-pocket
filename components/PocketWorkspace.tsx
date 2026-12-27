@@ -2,11 +2,12 @@
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
-  ArrowRight,
   FileText,
   MessageCircle,
+  Moon,
   MoreHorizontal,
   RotateCcw,
+  Sun,
   Trash2,
   Wallet,
 } from "lucide-react";
@@ -34,6 +35,7 @@ import {
 } from "@/lib/storage";
 import { formatShortRupiah } from "@/lib/finance-engine";
 import { DEFAULT_FOLLOW_UPS, FOLLOW_UP_TEMPLATES } from "@/lib/follow-up-prompts";
+import { applyTheme, getStoredTheme, type ThemeMode } from "@/lib/theme";
 import { ChatPanel, type PendingAttachment } from "./ChatPanel";
 import { ReportDrawerTable } from "./ReportDrawerTable";
 
@@ -57,8 +59,8 @@ export function PocketWorkspace() {
 
   if (!isClient) {
     return (
-      <main className="flex h-dvh w-full items-center justify-center bg-[#f7f7f5]">
-        <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] text-zinc-500 shadow-xs ring-1 ring-zinc-200/70">
+      <main className="flex h-dvh w-full items-center justify-center bg-[#f7f6f2] dark:bg-[#0f0f13]">
+        <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] text-zinc-500 shadow-xs ring-1 ring-zinc-200/70 dark:bg-[#18181f] dark:text-zinc-400 dark:ring-zinc-800">
           <span className="h-2 w-2 animate-pulse rounded-full bg-brand-500" />
           Memuat Terai Pocket...
         </div>
@@ -81,7 +83,16 @@ function PocketWorkspaceClient() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("chat");
   const [isSending, setIsSending] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme());
   const [dragOffset, setDragOffset] = useState(0);
+
+  const isDark = theme === "dark";
+
+  const handleToggleTheme = () => {
+    const next: ThemeMode = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+  };
   const [isDragging, setIsDragging] = useState(false);
   const swipeContainerRef = useRef<HTMLElement | null>(null);
   const swipeStateRef = useRef<{
@@ -558,11 +569,11 @@ function PocketWorkspaceClient() {
   const renderSwapNav = (className: string) => (
     <nav
       aria-label="Navigasi utama"
-      className={`relative grid w-fit grid-cols-2 items-center rounded-full bg-zinc-200/70 p-0.5 ${className}`}
+      className={`relative grid w-fit grid-cols-2 items-center rounded-full bg-zinc-200/70 p-0.5 dark:bg-zinc-800/80 ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs ring-1 ring-zinc-200/80 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs ring-1 ring-zinc-200/80 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#18181f] dark:ring-zinc-700/80 ${
           activeTab === "report" ? "translate-x-full" : "translate-x-0"
         }`}
       />
@@ -572,8 +583,8 @@ function PocketWorkspaceClient() {
         aria-current={activeTab === "chat" ? "page" : undefined}
         className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
           activeTab === "chat"
-            ? "text-zinc-900"
-            : "text-zinc-500 hover:text-zinc-900"
+            ? "text-zinc-900 dark:text-zinc-100"
+            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
         }`}
       >
         <MessageCircle className="h-3.5 w-3.5" />
@@ -586,8 +597,8 @@ function PocketWorkspaceClient() {
         aria-current={activeTab === "report" ? "page" : undefined}
         className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
           activeTab === "report"
-            ? "text-zinc-900"
-            : "text-zinc-500 hover:text-zinc-900"
+            ? "text-zinc-900 dark:text-zinc-100"
+            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
         }`}
       >
         <FileText className="h-3.5 w-3.5" />
@@ -604,107 +615,203 @@ function PocketWorkspaceClient() {
     </nav>
   );
 
+  const paceMeta = (() => {
+    switch (summary.paceStatus) {
+      case "aman":
+        return {
+          label:
+            summary.dailySafeSpend > 0
+              ? `Aman · ${formatShortRupiah(summary.dailySafeSpend)}/hari`
+              : "Aman",
+          pill: "bg-brand-50 text-brand-700 ring-brand-200/80 dark:bg-brand-600/20 dark:text-[#b4a9ff] dark:ring-brand-500/35",
+          dot: "bg-brand-500",
+          bar: "bg-brand-500",
+        };
+      case "waspada":
+        return {
+          label:
+            summary.dailySafeSpend > 0
+              ? `Ngebut · ${formatShortRupiah(summary.dailySafeSpend)}/hari`
+              : "Mulai ngebut",
+          pill: "bg-amber-50 text-amber-800 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
+          dot: "bg-amber-500",
+          bar: "bg-amber-500",
+        };
+      case "defisit":
+        return {
+          label: "Lewat batas",
+          pill: "bg-rose-50 text-rose-700 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30",
+          dot: "bg-rose-500",
+          bar: "bg-rose-500",
+        };
+      default:
+        return {
+          label: "Belum diatur",
+          pill: "bg-zinc-100 text-zinc-600 ring-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700",
+          dot: "bg-zinc-400",
+          bar: "bg-zinc-300 dark:bg-zinc-600",
+        };
+    }
+  })();
+
   return (
-    <div className="flex h-dvh w-full flex-col bg-[#f7f6f2]">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f7f6f2]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-3 px-4 sm:h-14 sm:px-6">
-          {/* Brand */}
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <Wallet className="h-4 w-4" />
+    <div className="flex h-dvh w-full flex-col bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]">
+      {/* Unified Top Chrome (Header + Mini Summary Card + Mobile Swap) */}
+      <div className="sticky top-0 z-30 border-b border-zinc-200/75 bg-[#f7f6f2]/95 backdrop-blur-md transition-colors duration-200 dark:border-zinc-800/90 dark:bg-[#0f0f13]/95">
+        {/* Top Navigation Bar */}
+        <header>
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+            {/* Brand + Month Subtext */}
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5843fa] to-brand-600 text-white shadow-sm shadow-brand-600/25">
+                <Wallet className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-100">
+                  Pockets
+                </span>
+                <span className="block truncate text-[11px] font-medium leading-tight text-zinc-500 dark:text-zinc-400">
+                  {summary.monthLabel}
+                </span>
+              </div>
             </div>
-            <span className="block truncate text-[15px] font-semibold tracking-tight text-zinc-900">
-              Pockets
-            </span>
-          </div>
 
-          {/* Desktop/Laptop Swap Switcher (aligned with logo) */}
-          {renderSwapNav("hidden sm:grid")}
+            {/* Desktop/Laptop Swap Switcher (aligned with logo) */}
+            {renderSwapNav("hidden sm:grid")}
 
-          {/* Subtle Action Menu */}
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 cursor-pointer sm:h-10 sm:w-10"
-              aria-label="Menu lainnya"
-              aria-expanded={menuOpen}
-            >
-              <MoreHorizontal className="h-5 w-5" />
-            </button>
-
-            {menuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setMenuOpen(false)}
-                />
-                <div className="absolute right-0 z-20 mt-1.5 w-48 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg">
-                  <button
-                    type="button"
-                    onClick={handleResetDemo}
-                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5 text-zinc-500" />
-                    Muat data contoh
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearAll}
-                    className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition hover:bg-rose-50 cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Hapus semua
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
-      {/* Compact Financial Context Banner */}
-      <div className="z-20 border-b border-zinc-200/70 bg-white/70 px-3 py-2 backdrop-blur-sm sm:px-6">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 text-[12px]">
-          <div className="flex min-w-0 items-center gap-2 text-zinc-600">
-            <span className="truncate font-medium text-zinc-900">
-              {summary.monthLabel}
-            </span>
-            <span className="text-zinc-300">·</span>
-            <span className="truncate tabular-nums">
-              Sisa{" "}
-              <strong
-                className={`font-semibold ${
-                  summary.remainingBudget < 0 ? "text-rose-600" : "text-zinc-900"
-                }`}
+            {/* Subtle Action Menu */}
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200/60 hover:text-zinc-900 active:scale-95 cursor-pointer sm:h-10 sm:w-10 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                aria-label="Menu lainnya"
+                aria-expanded={menuOpen}
               >
-                {formatShortRupiah(summary.remainingBudget)}
-              </strong>
-            </span>
-            {summary.dailySafeSpend > 0 && (
-              <span className="hidden truncate text-zinc-500 tabular-nums min-[430px]:inline">
-                · Aman {formatShortRupiah(summary.dailySafeSpend)}/hari
-              </span>
-            )}
+                <MoreHorizontal className="h-5 w-5" />
+              </button>
+
+              {menuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-[#18181f] dark:shadow-black/40">
+                    {/* Theme Toggle Row */}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isDark}
+                      onClick={handleToggleTheme}
+                      className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+                    >
+                      <span className="flex items-center gap-2">
+                        {isDark ? (
+                          <Moon className="h-3.5 w-3.5 text-[#9f91ff]" />
+                        ) : (
+                          <Sun className="h-3.5 w-3.5 text-amber-500" />
+                        )}
+                        <span>Mode gelap</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                          isDark ? "bg-brand-600" : "bg-zinc-300"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                            isDark ? "translate-x-[19px]" : "translate-x-[3px]"
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+
+                    <button
+                      type="button"
+                      onClick={handleResetDemo}
+                      className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+                      Muat data contoh
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClearAll}
+                      className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition hover:bg-rose-50 cursor-pointer dark:text-rose-400 dark:hover:bg-rose-500/15"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Hapus semua
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
+        </header>
 
-          {summary.draftCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("report")}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 cursor-pointer"
-            >
-              <span>{summary.draftCount} perlu dicek</span>
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          )}
+        {/* Mini Summary Card with Slim Progress Track */}
+        <div className="px-3 pb-2 pt-0.5 sm:px-6 sm:pb-2.5 sm:pt-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab("report")}
+            aria-label="Lihat detail laporan"
+            className="mx-auto block w-full max-w-2xl overflow-hidden rounded-2xl border border-zinc-200/85 bg-white text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition hover:border-brand-200 active:scale-[0.995] cursor-pointer dark:border-zinc-800 dark:bg-[#18181f] dark:hover:border-brand-500/40"
+          >
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2 sm:px-4 sm:py-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-medium leading-tight text-zinc-500 dark:text-zinc-400">
+                    Sisa anggaran
+                  </span>
+                  {summary.draftCount > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                      {summary.draftCount} cek
+                    </span>
+                  )}
+                </div>
+                <p
+                  className={`mt-0.5 truncate text-[16px] font-bold leading-tight tracking-tight tabular-nums sm:text-[17px] ${
+                    summary.remainingBudget < 0
+                      ? "text-rose-600 dark:text-rose-400"
+                      : "text-zinc-900 dark:text-zinc-100"
+                  }`}
+                >
+                  {formatShortRupiah(summary.remainingBudget)}
+                </p>
+              </div>
+
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium leading-none ring-1 tabular-nums sm:text-[12px] ${paceMeta.pill}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${paceMeta.dot}`} />
+                {paceMeta.label}
+              </span>
+            </div>
+
+            {summary.budgetBase > 0 && (
+              <div className="relative h-[3px] w-full bg-zinc-100 dark:bg-zinc-800">
+                <div
+                  className={`h-full transition-all duration-500 ${paceMeta.bar}`}
+                  style={{ width: `${Math.min(100, summary.spentPercent)}%` }}
+                />
+                <div
+                  className="absolute bottom-0 top-0 w-0.5 bg-zinc-900/45 dark:bg-white/60"
+                  style={{ left: `${Math.min(99, summary.expectedSpendPercent)}%` }}
+                  title={`Posisi hari ini: ${summary.expectedSpendPercent}% bulan berjalan`}
+                />
+              </div>
+            )}
+          </button>
         </div>
-      </div>
 
-      {/* Mobile Centered Swap Switcher below the Banner */}
-      <div className="z-20 border-b border-zinc-200/60 bg-[#f7f6f2] px-4 py-2 sm:hidden">
-        {renderSwapNav("mx-auto")}
+        {/* Mobile Centered Swap Switcher below the Summary Card */}
+        <div className="px-4 pb-2 pt-0.5 sm:hidden">
+          {renderSwapNav("mx-auto")}
+        </div>
       </div>
 
       {/* Active View Canvas with Mobile Swipe Gesture */}

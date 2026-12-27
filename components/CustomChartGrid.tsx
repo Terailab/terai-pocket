@@ -62,22 +62,22 @@ function CustomTooltip({ active, payload, isDual }: CustomTooltipProps) {
   if (!active || !item) return null;
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur">
-      <p className="font-semibold text-zinc-900">{item.name}</p>
+    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-[#18181f]/95">
+      <p className="font-semibold text-zinc-900 dark:text-zinc-100">{item.name}</p>
       {isDual ? (
         <div className="mt-1 space-y-0.5 tabular-nums">
-          <p className="text-brand-600">
+          <p className="text-brand-600 dark:text-[#9f91ff]">
             Masuk: <strong>{formatRupiah(item.secondaryValue ?? 0)}</strong>
           </p>
-          <p className="text-zinc-800">
+          <p className="text-zinc-800 dark:text-zinc-200">
             Keluar: <strong>{formatRupiah(item.value)}</strong>
           </p>
         </div>
       ) : (
-        <p className="mt-0.5 font-semibold text-zinc-800 tabular-nums">
+        <p className="mt-0.5 font-semibold text-zinc-800 tabular-nums dark:text-zinc-200">
           {formatRupiah(item.value)}
           {item.count !== undefined && item.count > 0 && (
-            <span className="font-normal text-zinc-500"> · {item.count}×</span>
+            <span className="font-normal text-zinc-500 dark:text-zinc-400"> · {item.count}×</span>
           )}
         </p>
       )}
@@ -133,7 +133,7 @@ function ChartBody({
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-[10px] text-zinc-400">Total</span>
-            <span className="text-[13px] font-bold text-zinc-900 tabular-nums">
+            <span className="text-[13px] font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
               {formatShortRupiah(donutData.reduce((s, d) => s + d.value, 0))}
             </span>
           </div>
@@ -149,9 +149,9 @@ function ChartBody({
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: d.color }}
                 />
-                <span className="truncate text-zinc-700">{d.name}</span>
+                <span className="truncate text-zinc-700 dark:text-zinc-300">{d.name}</span>
               </span>
-              <span className="shrink-0 font-medium text-zinc-800 tabular-nums">
+              <span className="shrink-0 font-medium text-zinc-800 tabular-nums dark:text-zinc-100">
                 {formatShortRupiah(d.value)}
               </span>
             </div>
@@ -166,19 +166,19 @@ function ChartBody({
       <div className="h-[200px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="name"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               interval="preserveStartEnd"
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               tickFormatter={shortTick}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
             />
             <Tooltip content={<CustomTooltip isDual={isDual} />} />
             {isDual && (
@@ -215,19 +215,19 @@ function ChartBody({
                 <stop offset="100%" stopColor={isDual ? "#fb7185" : accent} stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="name"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               interval="preserveStartEnd"
             />
             <YAxis
               axisLine={false}
               tickLine={false}
               tickFormatter={shortTick}
-              tick={{ fill: "#71717a", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
             />
             <Tooltip content={<CustomTooltip isDual={isDual} />} />
             {isDual && (
@@ -257,18 +257,18 @@ function ChartBody({
     <div className="h-[200px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid)" />
           <XAxis
             dataKey="name"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#71717a", fontSize: 11 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
             tickFormatter={shortTick}
-            tick={{ fill: "#71717a", fontSize: 11 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
           />
           <Tooltip content={<CustomTooltip isDual={isDual} />} />
           {isDual && (
@@ -315,10 +315,10 @@ export function CustomChartGrid({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900">
+          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             Chart pilihanmu
           </h2>
-          <p className="text-[12px] text-zinc-500">
+          <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
             Tambahkan atau ubah grafik sendiri cukup lewat tab Chat
           </p>
         </div>
@@ -326,7 +326,7 @@ export function CustomChartGrid({
         <button
           type="button"
           onClick={() => onAskChatForChart()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-brand-600 ring-1 ring-brand-200 transition hover:bg-brand-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-medium text-brand-600 ring-1 ring-brand-200 transition hover:bg-brand-50 cursor-pointer dark:bg-[#18181f] dark:text-[#b4a9ff] dark:ring-brand-500/40 dark:hover:bg-brand-600/20"
         >
           <MessageCirclePlus className="h-3.5 w-3.5" />
           Minta chart lewat Chat
@@ -334,8 +334,8 @@ export function CustomChartGrid({
       </div>
 
       {charts.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-300/90 bg-white/70 p-4">
-          <p className="text-[12px] text-zinc-500">
+        <div className="rounded-xl border border-dashed border-zinc-300/90 bg-white/70 p-4 dark:border-zinc-700 dark:bg-[#18181f]/70">
+          <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
             Belum ada chart tambahan. Coba kirim salah satu contoh ini di Chat:
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -344,7 +344,7 @@ export function CustomChartGrid({
                 key={idea}
                 type="button"
                 onClick={() => onAskChatForChart(idea)}
-                className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 cursor-pointer"
+                className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 cursor-pointer dark:bg-zinc-800/80 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-brand-600/20 dark:hover:text-[#b4a9ff] dark:hover:ring-brand-500/40"
               >
                 + {idea}
               </button>
@@ -363,22 +363,22 @@ export function CustomChartGrid({
             return (
               <div
                 key={chart.id}
-                className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5"
+                className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-[#18181f]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-[14px] font-semibold text-zinc-900">
+                      <h3 className="truncate text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
                         {chart.title}
                       </h3>
                       {chart.categoryFilter && (
-                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600">
+                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                           {chart.categoryFilter}
                         </span>
                       )}
                     </div>
                     {chart.subtitle && (
-                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                      <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                         {chart.subtitle}
                       </p>
                     )}
@@ -387,7 +387,7 @@ export function CustomChartGrid({
                   <button
                     type="button"
                     onClick={() => onRemoveChart(chart.id)}
-                    className="rounded-lg p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                    className="rounded-lg p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                     title="Hapus chart"
                     aria-label={`Hapus chart ${chart.title}`}
                   >
@@ -400,9 +400,9 @@ export function CustomChartGrid({
                 </div>
 
                 {/* Quick Chart Type Switcher */}
-                <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5">
-                  <span className="text-[11px] text-zinc-400">Model grafik</span>
-                  <div className="inline-flex rounded-full bg-zinc-100 p-0.5">
+                <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
+                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500">Model grafik</span>
+                  <div className="inline-flex rounded-full bg-zinc-100 p-0.5 dark:bg-zinc-800/80">
                     {CUSTOM_CHART_TYPES.map((t) => (
                       <button
                         key={t}
@@ -410,8 +410,8 @@ export function CustomChartGrid({
                         onClick={() => onChangeType(chart.id, t)}
                         className={`rounded-full px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
                           chart.chartType === t
-                            ? "bg-white text-zinc-900 shadow-xs"
-                            : "text-zinc-500 hover:text-zinc-800"
+                            ? "bg-white text-zinc-900 shadow-xs dark:bg-[#18181f] dark:text-zinc-100"
+                            : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                         }`}
                       >
                         {chartTypeLabel(t)}
