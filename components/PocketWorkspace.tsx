@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  ArrowRight,
   FileText,
   MessageCircle,
   MoreHorizontal,
@@ -32,7 +33,7 @@ import {
   saveAppState,
 } from "@/lib/storage";
 import { formatShortRupiah } from "@/lib/finance-engine";
-import { ChatPanel } from "./ChatPanel";
+import { ChatPanel, type PendingAttachment } from "./ChatPanel";
 import { ReportDrawerTable } from "./ReportDrawerTable";
 
 type ActiveTab = "chat" | "report";
@@ -69,6 +70,9 @@ export function PocketWorkspace() {
 
 function PocketWorkspaceClient() {
   const [state, setState] = useState<StoredAppState>(() => loadAppState());
+  const [attachmentPreviews, setAttachmentPreviews] = useState<
+    Record<string, string>
+  >({});
   const [todayIso] = useState(() => toIsoDate(new Date()));
   const [selectedMonth, setSelectedMonth] = useState(() =>
     getMonthKey(toIsoDate(new Date())),
@@ -76,6 +80,131 @@ function PocketWorkspaceClient() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("chat");
   const [isSending, setIsSending] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const swipeContainerRef = useRef<HTMLElement | null>(null);
+  const swipeStateRef = useRef<{
+    active: boolean;
+    locked: "horizontal" | "vertical" | null;
+    startX: number;
+    startY: number;
+    startTime: number;
+    width: number;
+    lastDx: number;
+  }>({
+    active: false,
+    locked: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    width: 1,
+    lastDx: 0,
+  });
+
+  const isHorizontalScrollableAncestor = (
+    target: EventTarget | null,
+    boundary: HTMLElement | null,
+  ): boolean => {
+    let el = target instanceof HTMLElement ? target : null;
+    while (el && el !== boundary) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        const overflowX = window.getComputedStyle(el).overflowX;
+        if (overflowX === "auto" || overflowX === "scroll") {
+          return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) return;
+    if (window.innerWidth >= 640) return;
+
+    const target = e.target;
+    if (target instanceof HTMLElement) {
+      if (
+        target.closest("input, textarea, select, .recharts-wrapper, [data-no-swipe]") ||
+        isHorizontalScrollableAncestor(target, swipeContainerRef.current)
+      ) {
+        return;
+      }
+    }
+
+    const touch = e.touches[0];
+    const width = swipeContainerRef.current?.clientWidth || window.innerWidth || 1;
+    swipeStateRef.current = {
+      active: true,
+      locked: null,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: Date.now(),
+      width,
+      lastDx: 0,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const s = swipeStateRef.current;
+    if (!s.active || e.touches.length !== 1) return;
+
+    const touch = e.touches[0];
+    const dx = touch.clientX - s.startX;
+    const dy = touch.clientY - s.startY;
+
+    if (!s.locked) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+        s.locked = "vertical";
+        s.active = false;
+        return;
+      }
+      s.locked = "horizontal";
+      setIsDragging(true);
+    }
+
+    if (s.locked !== "horizontal") return;
+
+    s.lastDx = dx;
+    const pushingPastStart = activeTab === "chat" && dx > 0;
+    const pushingPastEnd = activeTab === "report" && dx < 0;
+    const resistedDx =
+      pushingPastStart || pushingPastEnd
+        ? Math.max(-48, Math.min(48, dx * 0.25))
+        : Math.max(-s.width, Math.min(s.width, dx));
+
+    setDragOffset(resistedDx);
+  };
+
+  const handleTouchEnd = () => {
+    const s = swipeStateRef.current;
+    if (!s.active) return;
+
+    const wasHorizontal = s.locked === "horizontal";
+    const dx = s.lastDx;
+    const elapsed = Math.max(1, Date.now() - s.startTime);
+    const velocity = Math.abs(dx) / elapsed;
+    const distanceThreshold = Math.min(80, s.width * 0.22);
+    const shouldSwitch =
+      wasHorizontal &&
+      (Math.abs(dx) >= distanceThreshold || (velocity > 0.45 && Math.abs(dx) > 36));
+
+    swipeStateRef.current.active = false;
+    swipeStateRef.current.locked = null;
+    swipeStateRef.current.lastDx = 0;
+
+    setIsDragging(false);
+    setDragOffset(0);
+
+    if (shouldSwitch) {
+      if (dx < 0 && activeTab === "chat") {
+        setActiveTab("report");
+      } else if (dx > 0 && activeTab === "report") {
+        setActiveTab("chat");
+      }
+    }
+  };
 
   // Persist changes back to localStorage
   useEffect(() => {
@@ -123,17 +252,65 @@ function PocketWorkspaceClient() {
     };
   }, [monthTransactions]);
 
-  const handleSend = async (rawText: string) => {
+  const handleSend = async (
+    rawText: string,
+    attachments?: PendingAttachment[],
+  ) => {
     if (isSending) return;
     const text = rawText.trim();
-    if (!text) return;
+    const hasAttachments = Boolean(attachments && attachments.length > 0);
+    if (!text && !hasAttachments) return;
+
+    const attachmentMeta = attachments?.map((att) => ({
+      id: att.id,
+      name: att.name,
+      size: att.size,
+      mimeType: att.mimeType,
+      kind: att.kind,
+      source: att.source,
+    }));
+
+    if (attachments && attachments.length > 0) {
+      setAttachmentPreviews((prev) => {
+        const next = { ...prev };
+        for (const att of attachments) {
+          if (att.previewUrl) next[att.id] = att.previewUrl;
+        }
+        return next;
+      });
+    }
 
     const userMsg: ChatMessage = {
       id: makeId("msg"),
       role: "user",
       content: text,
       timestamp: new Date().toISOString(),
+      attachments: attachmentMeta,
     };
+
+    if (hasAttachments && attachments) {
+      const cameraCount = attachments.filter((a) => a.source === "camera").length;
+      const fileCount = attachments.length - cameraCount;
+      const parts: string[] = [];
+      if (cameraCount > 0) parts.push(`${cameraCount} foto struk`);
+      if (fileCount > 0) parts.push(`${fileCount} file`);
+      const summaryLabel = parts.join(" dan ");
+
+      const prototypeReply: ChatMessage = {
+        id: makeId("msg"),
+        role: "assistant",
+        content: `Lampiran **${summaryLabel}** sudah diterima.\n\nPada versi prototype ini, **engine pembacaan struk & file belum diaktifkan** — jadi transaksi belum otomatis masuk ke Laporan. Untuk sementara, kamu tetap bisa mencatat lewat chat (contoh: *"belanja 85rb qris"*).`,
+        timestamp: new Date().toISOString(),
+        intent: "chitchat",
+        providerUsed: "rule-based",
+      };
+
+      setState((prev) => ({
+        ...prev,
+        messages: [...prev.messages, userMsg, prototypeReply],
+      }));
+      return;
+    }
 
     setState((prev) => ({
       ...prev,
@@ -347,7 +524,15 @@ function PocketWorkspaceClient() {
     });
   };
 
+  const revokeAllAttachmentPreviews = () => {
+    setAttachmentPreviews((prev) => {
+      Object.values(prev).forEach((url) => URL.revokeObjectURL(url));
+      return {};
+    });
+  };
+
   const handleResetDemo = () => {
+    revokeAllAttachmentPreviews();
     const demo = resetToDemoState();
     setState(demo);
     setSelectedMonth(getMonthKey(todayIso));
@@ -355,10 +540,60 @@ function PocketWorkspaceClient() {
   };
 
   const handleClearAll = () => {
+    revokeAllAttachmentPreviews();
     const cleared = clearAllAppState();
     setState(cleared);
     setMenuOpen(false);
   };
+
+  const renderSwapNav = (className: string) => (
+    <nav
+      aria-label="Navigasi utama"
+      className={`relative grid w-fit grid-cols-2 items-center rounded-full bg-zinc-200/70 p-0.5 ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs ring-1 ring-zinc-200/80 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeTab === "report" ? "translate-x-full" : "translate-x-0"
+        }`}
+      />
+      <button
+        type="button"
+        onClick={() => setActiveTab("chat")}
+        aria-current={activeTab === "chat" ? "page" : undefined}
+        className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
+          activeTab === "chat"
+            ? "text-zinc-900"
+            : "text-zinc-500 hover:text-zinc-900"
+        }`}
+      >
+        <MessageCircle className="h-3.5 w-3.5" />
+        <span>Chat</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setActiveTab("report")}
+        aria-current={activeTab === "report" ? "page" : undefined}
+        className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
+          activeTab === "report"
+            ? "text-zinc-900"
+            : "text-zinc-500 hover:text-zinc-900"
+        }`}
+      >
+        <FileText className="h-3.5 w-3.5" />
+        <span>Laporan</span>
+        {summary.draftCount > 0 && (
+          <span
+            className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-semibold text-white tabular-nums sm:h-4.5 sm:min-w-[18px] sm:text-[10px]"
+            title={`${summary.draftCount} catatan perlu dicek`}
+          >
+            {summary.draftCount}
+          </span>
+        )}
+      </button>
+    </nav>
+  );
 
   return (
     <div className="flex h-dvh w-full flex-col bg-[#f7f6f2]">
@@ -370,66 +605,20 @@ function PocketWorkspaceClient() {
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
               <Wallet className="h-4 w-4" />
             </div>
-            <div className="min-w-0">
-              <span className="block truncate text-[15px] font-semibold tracking-tight text-zinc-900">
-                Pockets
-              </span>
-              {summary.dailySafeSpend > 0 && (
-                <span className="block text-[11px] font-medium text-brand-600 tabular-nums sm:hidden">
-                  Aman {formatShortRupiah(summary.dailySafeSpend)}/hari
-                </span>
-              )}
-            </div>
+            <span className="block truncate text-[15px] font-semibold tracking-tight text-zinc-900">
+              Pockets
+            </span>
           </div>
 
-          {/* Desktop Segmented Top Tab Switcher */}
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden items-center rounded-lg bg-zinc-200/60 p-0.5 sm:inline-flex"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab("chat")}
-              aria-current={activeTab === "chat" ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                activeTab === "chat"
-                  ? "bg-white text-zinc-900 ring-1 ring-zinc-200/80"
-                  : "text-zinc-600 hover:text-zinc-900"
-              }`}
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>Chat</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("report")}
-              aria-current={activeTab === "report" ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                activeTab === "report"
-                  ? "bg-white text-zinc-900 ring-1 ring-zinc-200/80"
-                  : "text-zinc-600 hover:text-zinc-900"
-              }`}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Laporan</span>
-              {summary.draftCount > 0 && (
-                <span
-                  className="inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold text-white tabular-nums"
-                  title={`${summary.draftCount} catatan perlu dicek`}
-                >
-                  {summary.draftCount}
-                </span>
-              )}
-            </button>
-          </nav>
+          {/* Desktop/Laptop Swap Switcher (aligned with logo) */}
+          {renderSwapNav("hidden sm:grid")}
 
           {/* Subtle Action Menu */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 cursor-pointer sm:h-10 sm:w-10"
               aria-label="Menu lainnya"
               aria-expanded={menuOpen}
             >
@@ -466,92 +655,108 @@ function PocketWorkspaceClient() {
         </div>
       </header>
 
-      {/* Active View Canvas */}
-      <main className="min-h-0 flex-1 overflow-hidden">
-        {activeTab === "chat" ? (
-          <ChatPanel
-            messages={state.messages}
-            isSending={isSending}
-            draftCount={summary.draftCount}
-            remainingBudget={summary.remainingBudget}
-            dailySafeSpend={summary.dailySafeSpend}
-            monthLabel={summary.monthLabel}
-            onSend={handleSend}
-            onUndo={handleUndo}
-            onUndoCharts={handleUndoCharts}
-            onOpenReport={() => setActiveTab("report")}
-          />
-        ) : (
-          <ReportDrawerTable
-            transactions={monthTransactions}
-            customCharts={state.customCharts ?? []}
-            summary={summary}
-            todayIso={todayIso}
-            monthOptions={monthOptions}
-            selectedMonth={selectedMonth}
-            manualBudget={activeManualBudget}
-            onSelectMonth={setSelectedMonth}
-            onUpdateManualBudget={handleUpdateManualBudget}
-            onUpdateTransaction={handleUpdateTransaction}
-            onDeleteTransaction={handleDeleteTransaction}
-            onChangeCustomChartType={handleChangeCustomChartType}
-            onRemoveCustomChart={handleRemoveCustomChart}
-            onAskChatForChart={handleAskChatForChart}
-          />
-        )}
-      </main>
+      {/* Compact Financial Context Banner */}
+      <div className="z-20 border-b border-zinc-200/70 bg-white/70 px-3 py-2 backdrop-blur-sm sm:px-6">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 text-[12px]">
+          <div className="flex min-w-0 items-center gap-2 text-zinc-600">
+            <span className="truncate font-medium text-zinc-900">
+              {summary.monthLabel}
+            </span>
+            <span className="text-zinc-300">·</span>
+            <span className="truncate tabular-nums">
+              Sisa{" "}
+              <strong
+                className={`font-semibold ${
+                  summary.remainingBudget < 0 ? "text-rose-600" : "text-zinc-900"
+                }`}
+              >
+                {formatShortRupiah(summary.remainingBudget)}
+              </strong>
+            </span>
+            {summary.dailySafeSpend > 0 && (
+              <span className="hidden truncate text-zinc-500 tabular-nums min-[430px]:inline">
+                · Aman {formatShortRupiah(summary.dailySafeSpend)}/hari
+              </span>
+            )}
+          </div>
 
-      {/* Mobile Bottom Navigation Bar */}
-      <nav
-        aria-label="Navigasi mobile"
-        className="z-30 border-t border-zinc-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
-      >
-        <div className="grid grid-cols-2 px-2 py-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("chat")}
-            aria-current={activeTab === "chat" ? "page" : undefined}
-            className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
-              activeTab === "chat"
-                ? "text-brand-600"
-                : "text-zinc-500 hover:text-zinc-800"
-            }`}
-          >
-            <MessageCircle
-              className="h-4.5 w-4.5"
-              strokeWidth={activeTab === "chat" ? 2.25 : 1.75}
-            />
-            <span>Chat</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("report")}
-            aria-current={activeTab === "report" ? "page" : undefined}
-            className={`relative flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-medium transition active:scale-[0.98] cursor-pointer ${
-              activeTab === "report"
-                ? "text-brand-600"
-                : "text-zinc-500 hover:text-zinc-800"
-            }`}
-          >
-            <div className="relative">
-              <FileText
-                className="h-4.5 w-4.5"
-                strokeWidth={activeTab === "report" ? 2.25 : 1.75}
-              />
-              {summary.draftCount > 0 && (
-                <span
-                  className="absolute -right-2.5 -top-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-semibold text-white tabular-nums"
-                  title={`${summary.draftCount} catatan perlu dicek`}
-                >
-                  {summary.draftCount}
-                </span>
-              )}
-            </div>
-            <span>Laporan</span>
-          </button>
+          {summary.draftCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("report")}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200/80 transition hover:bg-amber-100 cursor-pointer"
+            >
+              <span>{summary.draftCount} perlu dicek</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          )}
         </div>
-      </nav>
+      </div>
+
+      {/* Mobile Centered Swap Switcher below the Banner */}
+      <div className="z-20 border-b border-zinc-200/60 bg-[#f7f6f2] px-4 py-2 sm:hidden">
+        {renderSwapNav("mx-auto")}
+      </div>
+
+      {/* Active View Canvas with Mobile Swipe Gesture */}
+      <main
+        ref={swipeContainerRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        className="min-h-0 flex-1 overflow-hidden touch-pan-y"
+      >
+        <div
+          className={`flex h-full w-[200%] will-change-transform ${
+            isDragging
+              ? "transition-none"
+              : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:duration-200"
+          }`}
+          style={{
+            transform: `translate3d(calc(${activeTab === "report" ? "-50%" : "0%"} + ${dragOffset}px), 0, 0)`,
+          }}
+        >
+          <div
+            className="h-full w-1/2 shrink-0 overflow-hidden"
+            aria-hidden={activeTab !== "chat"}
+            inert={activeTab !== "chat"}
+          >
+            <ChatPanel
+              messages={state.messages}
+              attachmentPreviews={attachmentPreviews}
+              isSending={isSending}
+              onSend={handleSend}
+              onUndo={handleUndo}
+              onUndoCharts={handleUndoCharts}
+              onOpenReport={() => setActiveTab("report")}
+            />
+          </div>
+
+          <div
+            className="h-full w-1/2 shrink-0 overflow-hidden"
+            aria-hidden={activeTab !== "report"}
+            inert={activeTab !== "report"}
+          >
+            <ReportDrawerTable
+              transactions={monthTransactions}
+              customCharts={state.customCharts ?? []}
+              summary={summary}
+              todayIso={todayIso}
+              monthOptions={monthOptions}
+              selectedMonth={selectedMonth}
+              manualBudget={activeManualBudget}
+              onSelectMonth={setSelectedMonth}
+              onUpdateManualBudget={handleUpdateManualBudget}
+              onUpdateTransaction={handleUpdateTransaction}
+              onDeleteTransaction={handleDeleteTransaction}
+              onChangeCustomChartType={handleChangeCustomChartType}
+              onRemoveCustomChart={handleRemoveCustomChart}
+              onAskChatForChart={handleAskChatForChart}
+            />
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -191,11 +191,23 @@ export const ChatRequestSchema = z.object({
 
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
 
+export const ChatAttachmentSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1).max(200),
+  size: z.number().nonnegative(),
+  mimeType: z.string().max(120),
+  kind: z.enum(["image", "file"]),
+  source: z.enum(["camera", "file"]),
+});
+
+export type ChatAttachment = z.infer<typeof ChatAttachmentSchema>;
+
 export const ChatMessageSchema = z.object({
   id: z.string(),
   role: z.enum(["user", "assistant"]),
   content: z.string(),
   timestamp: z.string(),
+  attachments: z.array(ChatAttachmentSchema).max(4).optional(),
   intent: ChatIntentSchema.optional(),
   providerUsed: ProviderSchema.optional(),
   fallbackReason: z.string().optional(),

@@ -271,7 +271,7 @@ export function ReportDrawerTable({
 
   return (
     <section className="h-full overflow-y-auto bg-[#f7f6f2]">
-      <div className="mx-auto max-w-5xl space-y-4 px-3.5 py-4 sm:space-y-5 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-5xl space-y-4 px-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:space-y-5 sm:px-6 sm:py-6">
         {/* Header Row */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
