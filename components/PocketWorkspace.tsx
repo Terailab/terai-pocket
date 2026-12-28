@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Sun,
   Trash2,
-  Wallet,
 } from "lucide-react";
 import {
   ChatTurnSchema,
@@ -663,9 +662,9 @@ function PocketWorkspaceClient() {
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
             {/* Brand + Month Subtext */}
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5843fa] to-brand-600 text-white shadow-sm shadow-brand-600/25">
-                <Wallet className="h-4 w-4" />
-              </div>
+              
+                <img src="/Pockets3.svg" alt="Pockets" className="h-10 w-10" />
+              
               <div className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-100">
                   Pockets

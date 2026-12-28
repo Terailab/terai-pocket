@@ -19,9 +19,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Terai Pocket — Asisten Keuangan Kamu (Prototype v0.1.1)",
+  title: "Terai Pocket — Asisten Keuangan Kamu (Beta v1.1.1)",
   description:
-    "Asisten pencatatan & pengelolaan keuangan pribadi berbasis chat bahasa Indonesia dengan tabel laporan real-time dan kalkulasi deterministik.",
+    "Bantu kamu ngatur keuangan in this economy",
 };
 
 const themeBootScript = `(function(){try{if(localStorage.getItem('terai-pocket:theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
