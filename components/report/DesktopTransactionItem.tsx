@@ -10,7 +10,7 @@ import { DraftBadge } from "./DraftBadge";
 interface DesktopTransactionItemProps {
   tx: Transaction;
   onStartEdit: (tx: Transaction) => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (tx: Transaction) => void;
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
 }
 
@@ -26,8 +26,8 @@ export function DesktopTransactionItem({
 
   return (
     <tr
-      className={`transition hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 ${
-        isDraft ? "bg-amber-50/35 dark:bg-amber-500/10" : ""
+      className={`transition hover:bg-surface-muted ${
+        isDraft ? "bg-warning-soft/40" : ""
       }`}
     >
       <td className="px-5 py-3">
@@ -38,12 +38,12 @@ export function DesktopTransactionItem({
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium text-zinc-900 dark:text-zinc-100">
+              <span className="font-medium text-ink">
                 {tx.note}
               </span>
               {isDraft && <DraftBadge />}
             </div>
-            <div className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-0.5 text-caption text-muted">
               {formatDateId(tx.occurredAt)} · {tx.category}
               <span className="sm:hidden">
                 {tx.paymentMethod !== "Tidak diketahui"
@@ -55,17 +55,17 @@ export function DesktopTransactionItem({
         </div>
       </td>
 
-      <td className="hidden sm:table-cell whitespace-nowrap px-3 py-3 text-[12px] text-zinc-500 dark:text-zinc-400">
+      <td className="hidden sm:table-cell whitespace-nowrap px-3 py-3 text-caption text-muted">
         {tx.paymentMethod === "Tidak diketahui" ? "—" : tx.paymentMethod}
       </td>
 
       <td
         className={`whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums ${
           tx.amount <= 0
-            ? "text-amber-700 font-medium dark:text-amber-300"
+            ? "text-warning font-medium"
             : isIncome
-              ? "text-brand-600 dark:text-[#9f91ff]"
-              : "text-zinc-900 dark:text-zinc-100"
+              ? "text-brand-600 dark:text-brand-400"
+              : "text-ink"
         }`}
       >
         {tx.amount <= 0
@@ -84,27 +84,27 @@ export function DesktopTransactionItem({
                   needsConfirmation: false,
                 })
               }
-              className="rounded-lg p-1.5 text-brand-600 transition hover:bg-brand-50 cursor-pointer dark:text-[#9f91ff] dark:hover:bg-brand-600/20"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-brand-600 transition hover:bg-brand-soft cursor-pointer dark:text-brand-400"
               title="Konfirmasi catatan"
             >
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-4 w-4" />
             </button>
           )}
           <button
             type="button"
             onClick={() => onStartEdit(tx)}
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-800 cursor-pointer dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-subtle transition hover:bg-surface-muted hover:text-ink cursor-pointer"
             title="Ubah catatan"
           >
-            <Pencil className="h-3.5 w-3.5" />
+            <Pencil className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => onDeleteTransaction(tx.id)}
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:text-zinc-500 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+            onClick={() => onDeleteTransaction(tx)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-subtle transition hover:bg-danger-soft hover:text-danger cursor-pointer"
             title="Hapus catatan"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       </td>

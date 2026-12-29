@@ -20,10 +20,11 @@ export interface ReportDrawerTableProps {
   onSelectMonth: (monthKey: string) => void;
   onUpdateManualBudget: (budget: number | undefined) => void;
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (tx: Transaction) => void;
   onChangeCustomChartType: (id: string, nextType: CustomChartType) => void;
   onRemoveCustomChart: (id: string) => void;
   onAskChatForChart: (prompt?: string) => void;
+  onOpenChat: () => void;
 }
 
 export interface EditDraftState {

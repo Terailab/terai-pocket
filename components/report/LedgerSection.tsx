@@ -3,6 +3,7 @@
 import React from "react";
 import type { SummarySnapshot, Transaction } from "@/lib/schema";
 import { DesktopLedgerTable } from "./DesktopLedgerTable";
+import { LedgerEmptyState } from "./LedgerEmptyState";
 import { LedgerHeader } from "./LedgerHeader";
 import { MobileLedger } from "./MobileLedger";
 import type {
@@ -24,13 +25,14 @@ interface LedgerSectionProps {
   onSearchChange: (value: string) => void;
   statusFilter: StatusFilter;
   onStatusChange: (value: StatusFilter) => void;
+  onResetFilters: () => void;
   editingId: string | null;
   editDraft: EditDraftState | null;
   setEditDraft: EditDraftSetter;
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onStartEdit: (tx: Transaction) => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (tx: Transaction) => void;
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
 }
 
@@ -46,6 +48,7 @@ export function LedgerSection({
   onSearchChange,
   statusFilter,
   onStatusChange,
+  onResetFilters,
   editingId,
   editDraft,
   setEditDraft,
@@ -58,7 +61,7 @@ export function LedgerSection({
   return (
     <div
       ref={tableSectionRef}
-      className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-[#18181f]"
+      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card"
     >
       <LedgerHeader
         categoryFilter={categoryFilter}
@@ -72,31 +75,45 @@ export function LedgerSection({
         draftCount={summary.draftCount}
       />
 
-      <div className="sm:hidden">
-        <MobileLedger
-          groupedTransactions={groupedTransactions}
-          editingId={editingId}
-          editDraft={editDraft}
-          setEditDraft={setEditDraft}
-          onCancelEdit={onCancelEdit}
-          onSaveEdit={onSaveEdit}
-          onStartEdit={onStartEdit}
-          onDeleteTransaction={onDeleteTransaction}
-          onUpdateTransaction={onUpdateTransaction}
+      {filteredTransactions.length === 0 ? (
+        <LedgerEmptyState
+          hasAnyTransactions={transactionsLength > 0}
+          hasActiveFilters={
+            searchQuery.trim() !== "" ||
+            categoryFilter !== "all" ||
+            statusFilter !== "all"
+          }
+          onResetFilters={onResetFilters}
         />
-      </div>
+      ) : (
+        <>
+          <div className="sm:hidden">
+            <MobileLedger
+              groupedTransactions={groupedTransactions}
+              editingId={editingId}
+              editDraft={editDraft}
+              setEditDraft={setEditDraft}
+              onCancelEdit={onCancelEdit}
+              onSaveEdit={onSaveEdit}
+              onStartEdit={onStartEdit}
+              onDeleteTransaction={onDeleteTransaction}
+              onUpdateTransaction={onUpdateTransaction}
+            />
+          </div>
 
-      <DesktopLedgerTable
-        filteredTransactions={filteredTransactions}
-        editingId={editingId}
-        editDraft={editDraft}
-        setEditDraft={setEditDraft}
-        onCancelEdit={onCancelEdit}
-        onSaveEdit={onSaveEdit}
-        onStartEdit={onStartEdit}
-        onDeleteTransaction={onDeleteTransaction}
-        onUpdateTransaction={onUpdateTransaction}
-      />
+          <DesktopLedgerTable
+            filteredTransactions={filteredTransactions}
+            editingId={editingId}
+            editDraft={editDraft}
+            setEditDraft={setEditDraft}
+            onCancelEdit={onCancelEdit}
+            onSaveEdit={onSaveEdit}
+            onStartEdit={onStartEdit}
+            onDeleteTransaction={onDeleteTransaction}
+            onUpdateTransaction={onUpdateTransaction}
+          />
+        </>
+      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function CameraBottomBar({
           <button
             type="button"
             onClick={onRetake}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-[13px] font-medium text-white transition hover:bg-white/20 cursor-pointer"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-label font-medium text-white transition hover:bg-white/20 cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
             Ulangi
@@ -36,7 +36,7 @@ export function CameraBottomBar({
           <button
             type="button"
             onClick={onUsePhoto}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-[13px] font-medium text-white transition hover:bg-brand-700 cursor-pointer"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-label font-medium text-white transition hover:bg-brand-700 cursor-pointer"
           >
             <Check className="h-4 w-4" />
             Pakai foto

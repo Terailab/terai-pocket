@@ -50,7 +50,7 @@ export function CameraViewfinder({
                 <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-3 border-l-3 border-white/90" />
                 <span className="absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-3 border-r-3 border-white/90" />
               </div>
-              <p className="mt-4 rounded-full bg-black/55 px-3 py-1 text-[12px] text-white/90 backdrop-blur-sm">
+              <p className="mt-4 rounded-full bg-black/60 px-3 py-1 text-caption text-white/90 backdrop-blur-sm">
                 Posisikan struk atau nota di dalam bingkai
               </p>
             </div>
@@ -59,7 +59,7 @@ export function CameraViewfinder({
           {status === "starting" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/75">
               <Camera className="h-6 w-6 animate-pulse" />
-              <p className="text-[13px]">Menyiapkan kamera...</p>
+              <p className="text-label">Menyiapkan kamera...</p>
             </div>
           )}
 
@@ -68,11 +68,11 @@ export function CameraViewfinder({
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10">
                 <Camera className="h-6 w-6 text-white/75" />
               </div>
-              <p className="text-[13px] leading-relaxed text-white/80">{errorText}</p>
+              <p className="text-label leading-relaxed text-white/85">{errorText}</p>
               <button
                 type="button"
                 onClick={onPickFromDevice}
-                className="mt-1 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-[13px] font-medium text-white transition hover:bg-brand-700 cursor-pointer"
+                className="mt-1 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-label font-medium text-white transition hover:bg-brand-700 cursor-pointer"
               >
                 <ImagePlus className="h-4 w-4" />
                 Pilih foto dari perangkat

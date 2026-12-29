@@ -13,6 +13,7 @@ import {
 } from "@/lib/storage";
 import type { ActiveTab } from "../types";
 import type { HandleSend } from "./use-chat-sender";
+import { useToast } from "@/components/toast/ToastContext";
 
 interface UseWorkspaceActionsParams {
   setState: Dispatch<SetStateAction<StoredAppState>>;
@@ -33,6 +34,7 @@ export function useWorkspaceActions({
   setActiveTab,
   handleSend,
 }: UseWorkspaceActionsParams) {
+  const { showToast } = useToast();
   const handleUndo = (messageId: string, transactionIds: string[]) => {
     const idSet = new Set(transactionIds);
     setState((prev) => ({
@@ -42,6 +44,7 @@ export function useWorkspaceActions({
         msg.id === messageId ? { ...msg, undone: true } : msg,
       ),
     }));
+    showToast({ message: "Transaksi dibatalkan", tone: "info" });
   };
 
   const handleUndoCharts = (messageId: string, chartIds: string[]) => {
@@ -53,6 +56,7 @@ export function useWorkspaceActions({
         msg.id === messageId ? { ...msg, undone: true } : msg,
       ),
     }));
+    showToast({ message: "Chart dibatalkan", tone: "info" });
   };
 
   const handleChangeCustomChartType = (id: string, nextType: CustomChartType) => {
@@ -87,11 +91,23 @@ export function useWorkspaceActions({
     }));
   };
 
-  const handleDeleteTransaction = (id: string) => {
+  const handleDeleteTransaction = (tx: Transaction) => {
     setState((prev) => ({
       ...prev,
-      transactions: prev.transactions.filter((tx) => tx.id !== id),
+      transactions: prev.transactions.filter((item) => item.id !== tx.id),
     }));
+    showToast({
+      message: `"${tx.note}" dihapus.`,
+      tone: "info",
+      actionLabel: "Urungkan",
+      onAction: () => {
+        setState((prev) => ({
+          ...prev,
+          transactions: [tx, ...prev.transactions],
+        }));
+      },
+      duration: 7000,
+    });
   };
 
   const handleUpdateManualBudget = (budget: number | undefined) => {
@@ -118,12 +134,14 @@ export function useWorkspaceActions({
     const demo = resetToDemoState();
     setState(demo);
     setSelectedMonth(getMonthKey(todayIso));
+    showToast({ message: "Data contoh dimuat ulang", tone: "success" });
   };
 
   const handleClearAll = () => {
     revokeAllAttachmentPreviews();
     const cleared = clearAllAppState();
     setState(cleared);
+    showToast({ message: "Semua data dihapus", tone: "info" });
   };
 
   return {

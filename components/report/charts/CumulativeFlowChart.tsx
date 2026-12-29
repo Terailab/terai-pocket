@@ -45,21 +45,21 @@ export function CumulativeFlowChart({
           dataKey="label"
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+          tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
           interval="preserveStartEnd"
         />
         <YAxis
           axisLine={false}
           tickLine={false}
           tickFormatter={shortAxisTick}
-          tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+          tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
         />
         <Tooltip content={<FlowTooltip mode="cumulative" />} />
         {budgetBase > 0 && (
           <Line
             type="monotone"
             dataKey="idealBudgetPace"
-            stroke="#a1a1aa"
+            stroke="var(--chart-tick)"
             strokeWidth={1.5}
             strokeDasharray="5 5"
             dot={false}
@@ -75,7 +75,7 @@ export function CumulativeFlowChart({
           activeDot={{
             r: 5,
             fill: "#422AF8",
-            stroke: "#ffffff",
+            stroke: "var(--surface)",
             strokeWidth: 2,
           }}
         />

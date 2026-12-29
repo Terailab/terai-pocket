@@ -14,29 +14,47 @@ export function BudgetProgressTrack({
 }: BudgetProgressTrackProps) {
   if (summary.budgetBase <= 0) return null;
 
+  const spentPercent = summary.spentPercent.toFixed(0);
+
   return (
     <div className="mt-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-        <span className="text-zinc-600 dark:text-zinc-400">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
+        <span className="inline-flex items-center gap-1.5 text-muted">
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 rounded-full ${barColor}`}
+          />
           Terpakai{" "}
-          <strong className="font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
-            {summary.spentPercent.toFixed(0)}%
+          <strong className="font-semibold text-ink tabular-nums">
+            {spentPercent}%
           </strong>
         </span>
-        <span className="text-zinc-500 tabular-nums dark:text-zinc-400">
+        <span className="inline-flex items-center gap-1.5 text-muted tabular-nums">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-0.5 rounded-full bg-ink/75"
+          />
           Posisi hari ke-{summary.daysElapsed} ({summary.expectedSpendPercent}%)
         </span>
       </div>
 
-      <div className="relative mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+      <div
+        role="progressbar"
+        aria-label="Pemakaian anggaran bulan ini"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(Math.min(100, summary.spentPercent))}
+        aria-valuetext={`${spentPercent}% terpakai; posisi hari ini ${summary.expectedSpendPercent}%`}
+        className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface-muted"
+      >
         <div
           className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: `${Math.min(100, summary.spentPercent)}%` }}
         />
-        <div
-          className="absolute top-0 bottom-0 w-0.5 bg-zinc-900/75 dark:bg-white/75"
+        <span
+          aria-hidden="true"
+          className="absolute bottom-0 top-0 w-0.5 bg-ink/75"
           style={{ left: `${Math.min(99, summary.expectedSpendPercent)}%` }}
-          title={`Posisi hari ini: ${summary.expectedSpendPercent}% bulan berjalan`}
         />
       </div>
     </div>

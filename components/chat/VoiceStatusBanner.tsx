@@ -18,10 +18,10 @@ export function VoiceStatusBanner({
   if (!isListening && !voiceError) return null;
 
   return (
-    <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 py-2 text-[12px] dark:border-zinc-800 dark:bg-[#18181f]">
+    <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-caption shadow-card">
       {isListening ? (
-        <div className="flex min-w-0 items-center gap-2 text-zinc-700 dark:text-zinc-200">
-          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-500" />
+        <div className="flex min-w-0 items-center gap-2 text-ink">
+          <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-danger" />
           <span className="truncate">
             {interimTranscript
               ? `"${interimTranscript}"`
@@ -29,13 +29,13 @@ export function VoiceStatusBanner({
           </span>
         </div>
       ) : (
-        <span className="text-rose-600 dark:text-rose-400">{voiceError}</span>
+        <span className="text-danger">{voiceError}</span>
       )}
       {voiceError && !isListening && (
         <button
           type="button"
           onClick={onClearError}
-          className="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-zinc-800 cursor-pointer dark:text-zinc-400 dark:hover:text-zinc-200"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-2.5 py-1 text-label font-medium text-muted transition hover:underline cursor-pointer"
         >
           Tutup
         </button>

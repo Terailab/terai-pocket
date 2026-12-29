@@ -16,7 +16,7 @@ export function buildAttachmentPrototypeReply(
   return {
     id: makeId("msg"),
     role: "assistant",
-    content: `Lampiran **${summaryLabel}** sudah diterima.\n\nPada versi prototype ini, **engine pembacaan struk & file belum diaktifkan** — jadi transaksi belum otomatis masuk ke Laporan. Untuk sementara, kamu tetap bisa mencatat lewat chat.`,
+    content: `Lampiran **${summaryLabel}** sudah diterima.\n\nPembacaan otomatis struk & file belum tersedia, jadi transaksi belum masuk ke Laporan. Kamu tetap bisa mencatat lewat chat.`,
     timestamp: new Date().toISOString(),
     intent: "chitchat",
     providerUsed: "rule-based",

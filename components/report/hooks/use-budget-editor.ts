@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import type { SummarySnapshot } from "@/lib/schema";
+import { useToast } from "@/components/toast/ToastContext";
 
 export function useBudgetEditor(params: {
   manualBudget?: number;
@@ -9,6 +10,7 @@ export function useBudgetEditor(params: {
   onUpdateManualBudget: (budget: number | undefined) => void;
 }) {
   const { manualBudget, summary, onUpdateManualBudget } = params;
+  const { showToast } = useToast();
   const [isEditingBudget, setIsEditingBudget] = useState(false);
   const [budgetInput, setBudgetInput] = useState("");
 
@@ -24,10 +26,16 @@ export function useBudgetEditor(params: {
     const cleaned = Number(budgetInput.replace(/[^\d]/g, ""));
     if (!cleaned || cleaned <= 0) {
       onUpdateManualBudget(undefined);
-    } else {
-      onUpdateManualBudget(cleaned);
+      setIsEditingBudget(false);
+      showToast({
+        message: "Batas anggaran direset",
+        tone: "info",
+      });
+      return;
     }
+    onUpdateManualBudget(cleaned);
     setIsEditingBudget(false);
+    showToast({ message: "Batas anggaran diperbarui", tone: "success" });
   };
 
   const closeBudgetEditor = () => {
@@ -37,6 +45,10 @@ export function useBudgetEditor(params: {
   const resetToIncomeBudget = () => {
     onUpdateManualBudget(undefined);
     setIsEditingBudget(false);
+    showToast({
+      message: "Batas anggaran dikembalikan ke uang masuk",
+      tone: "info",
+    });
   };
 
   return {

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
+import { ToastProvider } from "@/components/toast/ToastProvider";
 import { WorkspaceLoading } from "./WorkspaceLoading";
 
 const emptySubscribe = () => () => {};
@@ -17,5 +18,5 @@ export function PocketWorkspace() {
     return <WorkspaceLoading />;
   }
 
-  return <OnboardingGate />;
+  return <ToastProvider><OnboardingGate /></ToastProvider>;
 }

@@ -3,6 +3,7 @@
 import React from "react";
 import type { CustomChartConfig } from "@/lib/schema";
 import type { CustomChartDatum } from "@/lib/charts";
+import { ChartEmptyState } from "./ChartEmptyState";
 import { AreaChartBody } from "./AreaChartBody";
 import { BarChartBody } from "./BarChartBody";
 import { DonutChartBody } from "./DonutChartBody";
@@ -20,9 +21,11 @@ export function ChartBody({ chart, data }: ChartBodyProps) {
   );
   if (data.length === 0 || nonZeroTotal === 0) {
     return (
-      <div className="flex h-[200px] items-center justify-center text-[12px] text-zinc-400">
-        Belum ada catatan yang cocok bulan ini.
-      </div>
+      <ChartEmptyState
+        className="h-[200px]"
+        title="Belum ada data untuk grafik ini"
+        hint="Coba ganti bulan, filter kategori, atau tipe grafik."
+      />
     );
   }
 

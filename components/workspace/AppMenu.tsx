@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Moon,
@@ -26,6 +26,19 @@ export function AppMenu({
   onClearAll,
 }: AppMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   const handleOpenOnboarding = () => {
     onOpenOnboarding();
@@ -45,11 +58,14 @@ export function AppMenu({
   return (
     <div className="relative shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setMenuOpen((prev) => !prev)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200/60 hover:text-zinc-900 active:scale-95 cursor-pointer sm:h-10 sm:w-10 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition hover:bg-surface-muted hover:text-ink active:scale-95 cursor-pointer"
         aria-label="Menu lainnya"
         aria-expanded={menuOpen}
+        aria-haspopup="menu"
+        aria-controls={menuOpen ? "app-menu-panel" : undefined}
       >
         <MoreHorizontal className="h-5 w-5" />
       </button>
@@ -60,58 +76,62 @@ export function AppMenu({
             className="fixed inset-0 z-10"
             onClick={() => setMenuOpen(false)}
           />
-          <div className="absolute right-0 z-20 mt-1.5 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-[#18181f] dark:shadow-black/40">
+          <div
+            id="app-menu-panel"
+            className="absolute right-0 z-20 mt-1.5 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-float"
+          >
             <button
               type="button"
               role="switch"
               aria-checked={isDark}
               onClick={onToggleTheme}
-              className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-label text-ink transition hover:bg-surface-muted cursor-pointer"
             >
               <span className="flex items-center gap-2">
                 {isDark ? (
-                  <Moon className="h-3.5 w-3.5 text-[#9f91ff]" />
+                  <Moon className="h-3.5 w-3.5 text-brand-400" />
                 ) : (
-                  <Sun className="h-3.5 w-3.5 text-amber-500" />
+                  <Sun className="h-3.5 w-3.5 text-warning" />
                 )}
                 <span>Mode gelap</span>
               </span>
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                  isDark ? "bg-brand-600" : "bg-zinc-300"
+                  isDark ? "bg-brand-600" : "bg-line-strong"
                 }`}
               >
                 <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                  aria-hidden="true"
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-card transition-transform duration-200 ${
                     isDark ? "translate-x-[19px]" : "translate-x-[3px]"
                   }`}
                 />
               </span>
             </button>
 
-            <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+            <div className="my-1 border-t border-line" />
 
             <button
               type="button"
               onClick={handleOpenOnboarding}
-              className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-label text-ink transition hover:bg-surface-muted cursor-pointer"
             >
-              <BookOpen className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+              <BookOpen className="h-3.5 w-3.5 text-muted" />
               Lihat panduan singkat
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-zinc-700 transition hover:bg-zinc-50 cursor-pointer dark:text-zinc-200 dark:hover:bg-zinc-800/80"
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-label text-ink transition hover:bg-surface-muted cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
+              <RotateCcw className="h-3.5 w-3.5 text-muted" />
               Muat data contoh
             </button>
             <button
               type="button"
               onClick={handleClear}
-              className="flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition hover:bg-rose-50 cursor-pointer dark:text-rose-400 dark:hover:bg-rose-500/15"
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-label text-danger transition hover:bg-danger-soft cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Hapus semua

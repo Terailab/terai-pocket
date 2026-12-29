@@ -13,22 +13,22 @@ export function AttachMenu({ onOpenCamera, onPickFile }: AttachMenuProps) {
   return (
     <div
       role="menu"
-      className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-60 rounded-2xl border border-zinc-200/90 bg-white p-1.5 shadow-xl dark:border-zinc-800 dark:bg-[#18181f] dark:shadow-black/50"
+      className="absolute bottom-[calc(100%+10px)] left-0 z-30 w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-float"
     >
       <button
         type="button"
         role="menuitem"
         onClick={onOpenCamera}
-        className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-brand-50 cursor-pointer dark:hover:bg-brand-600/15"
+        className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-brand-soft cursor-pointer"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-[#9f91ff]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-600 dark:text-brand-400">
           <Camera className="h-4.5 w-4.5" />
         </span>
         <span className="min-w-0">
-          <span className="block text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+          <span className="block text-label font-semibold text-ink">
             Kamera
           </span>
-          <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+          <span className="block text-caption text-muted">
             Foto struk atau nota
           </span>
         </span>
@@ -38,23 +38,23 @@ export function AttachMenu({ onOpenCamera, onPickFile }: AttachMenuProps) {
         type="button"
         role="menuitem"
         onClick={onPickFile}
-        className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-zinc-50 cursor-pointer dark:hover:bg-zinc-800/80"
+        className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-surface-muted cursor-pointer"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-muted">
           <Paperclip className="h-4.5 w-4.5" />
         </span>
         <span className="min-w-0">
-          <span className="block text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+          <span className="block text-label font-semibold text-ink">
             Unggah file
           </span>
-          <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+          <span className="block text-caption text-muted">
             Gambar, PDF, atau CSV
           </span>
         </span>
       </button>
 
-      <p className="mt-1 border-t border-zinc-100 px-2.5 pb-1 pt-1.5 text-[10px] text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
-        Prototype UI · maks. {MAX_ATTACHMENTS} file (10 MB)
+      <p className="mt-1 border-t border-line px-2.5 pb-1 pt-1.5 text-caption text-subtle">
+        Maks. {MAX_ATTACHMENTS} file · 10 MB per file
       </p>
     </div>
   );

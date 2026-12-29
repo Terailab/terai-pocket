@@ -20,7 +20,7 @@ interface TransactionEditFormDesktopProps {
 }
 
 const FIELD_CLASS =
-  "rounded-lg bg-white px-2.5 py-1.5 text-[12px] ring-1 ring-zinc-300 dark:bg-zinc-900 dark:text-zinc-100 dark:ring-zinc-700";
+  "min-h-11 rounded-xl border border-line bg-surface px-2.5 py-1.5 text-label text-ink placeholder:text-subtle focus:border-brand-500 focus:outline-none";
 
 export function TransactionEditFormDesktop({
   editDraft,
@@ -113,16 +113,16 @@ export function TransactionEditFormDesktop({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg bg-white px-3 py-1.5 text-[12px] text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100 cursor-pointer dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-700"
+          className="inline-flex min-h-11 items-center rounded-xl border border-line bg-surface px-3 py-1.5 text-label text-ink hover:bg-surface-muted cursor-pointer"
         >
           Batal
         </button>
         <button
           type="button"
           onClick={onSave}
-          className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-brand-700 cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-brand-600 px-3 py-1.5 text-label font-medium text-white hover:bg-brand-700 cursor-pointer"
         >
-          <Check className="h-3.5 w-3.5" />
+          <Check className="h-4 w-4" />
           Simpan
         </button>
       </div>

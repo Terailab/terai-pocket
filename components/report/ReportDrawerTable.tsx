@@ -5,15 +5,18 @@ import { buildReportInsights } from "@/lib/report";
 import { CustomChartGrid } from "@/components/charts/CustomChartGrid";
 import { ReportCharts } from "./charts/ReportCharts";
 import { BudgetEditor } from "./BudgetEditor";
+import { DailySafeSpendCallout } from "./DailySafeSpendCallout";
 import { HeroSummaryCard } from "./HeroSummaryCard";
 import { HighlightStrip } from "./HighlightStrip";
 import { LedgerSection } from "./LedgerSection";
 import { moodMeta } from "./mood-meta";
+import { ReportEmptyState } from "./ReportEmptyState";
 import { ReportHeader } from "./ReportHeader";
 import { useBudgetEditor } from "./hooks/use-budget-editor";
 import { useReportLedger } from "./hooks/use-report-ledger";
 import type { ReportDrawerTableProps } from "./types";
 import { downloadTransactionsCsv } from "./utils/download-csv";
+import { useToast } from "@/components/toast/ToastContext";
 
 export function ReportDrawerTable({
   transactions,
@@ -30,7 +33,9 @@ export function ReportDrawerTable({
   onChangeCustomChartType,
   onRemoveCustomChart,
   onAskChatForChart,
+  onOpenChat,
 }: ReportDrawerTableProps) {
+  const { showToast } = useToast();
   const ledger = useReportLedger({
     transactions,
     todayIso,
@@ -50,10 +55,13 @@ export function ReportDrawerTable({
 
   const handleExportCsv = () => {
     downloadTransactionsCsv(transactions, selectedMonth);
+    showToast({ message: "Laporan CSV diunduh", tone: "success" });
   };
 
+  const isEmpty = transactions.length === 0;
+
   return (
-    <section className="h-full overflow-y-auto bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]">
+    <section className="h-full overflow-y-auto bg-background transition-colors duration-200">
       <div className="mx-auto max-w-5xl space-y-4 px-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:space-y-5 sm:px-6 sm:py-6">
         <ReportHeader
           summary={summary}
@@ -72,6 +80,8 @@ export function ReportDrawerTable({
           onOpenBudgetEditor={budget.openBudgetEditor}
         />
 
+        <DailySafeSpendCallout summary={summary} />
+
         {budget.isEditingBudget && (
           <BudgetEditor
             summary={summary}
@@ -84,46 +94,61 @@ export function ReportDrawerTable({
           />
         )}
 
-        <ReportCharts
-          summary={summary}
-          insights={insights}
-          activeCategory={ledger.categoryFilter}
-          onSelectCategory={ledger.handleSelectCategoryFromChart}
-        />
+        <div
+          key={isEmpty ? "empty" : "ledger"}
+          className="animate-pane-enter space-y-4"
+        >
+          {isEmpty ? (
+            <ReportEmptyState
+              monthLabel={summary.monthLabel}
+              onOpenChat={onOpenChat}
+            />
+          ) : (
+            <>
+              <ReportCharts
+                summary={summary}
+                insights={insights}
+                activeCategory={ledger.categoryFilter}
+                onSelectCategory={ledger.handleSelectCategoryFromChart}
+              />
 
-        <CustomChartGrid
-          charts={customCharts}
-          transactions={transactions}
-          selectedMonth={selectedMonth}
-          todayIso={todayIso}
-          onChangeType={onChangeCustomChartType}
-          onRemoveChart={onRemoveCustomChart}
-          onAskChatForChart={onAskChatForChart}
-        />
+              <CustomChartGrid
+                charts={customCharts}
+                transactions={transactions}
+                selectedMonth={selectedMonth}
+                todayIso={todayIso}
+                onChangeType={onChangeCustomChartType}
+                onRemoveChart={onRemoveCustomChart}
+                onAskChatForChart={onAskChatForChart}
+              />
 
-        <HighlightStrip summary={summary} insights={insights} />
+              <HighlightStrip summary={summary} insights={insights} />
 
-        <LedgerSection
-          tableSectionRef={ledger.tableSectionRef}
-          summary={summary}
-          transactionsLength={transactions.length}
-          filteredTransactions={ledger.filteredTransactions}
-          groupedTransactions={ledger.groupedTransactions}
-          categoryFilter={ledger.categoryFilter}
-          onClearCategory={() => ledger.setCategoryFilter("all")}
-          searchQuery={ledger.searchQuery}
-          onSearchChange={ledger.setSearchQuery}
-          statusFilter={ledger.statusFilter}
-          onStatusChange={ledger.setStatusFilter}
-          editingId={ledger.editingId}
-          editDraft={ledger.editDraft}
-          setEditDraft={ledger.setEditDraft}
-          onCancelEdit={ledger.cancelEdit}
-          onSaveEdit={ledger.saveEdit}
-          onStartEdit={ledger.startEdit}
-          onDeleteTransaction={onDeleteTransaction}
-          onUpdateTransaction={onUpdateTransaction}
-        />
+              <LedgerSection
+                tableSectionRef={ledger.tableSectionRef}
+                summary={summary}
+                transactionsLength={transactions.length}
+                filteredTransactions={ledger.filteredTransactions}
+                groupedTransactions={ledger.groupedTransactions}
+                categoryFilter={ledger.categoryFilter}
+                onClearCategory={() => ledger.setCategoryFilter("all")}
+                searchQuery={ledger.searchQuery}
+                onSearchChange={ledger.setSearchQuery}
+                statusFilter={ledger.statusFilter}
+                onStatusChange={ledger.setStatusFilter}
+                onResetFilters={ledger.resetFilters}
+                editingId={ledger.editingId}
+                editDraft={ledger.editDraft}
+                setEditDraft={ledger.setEditDraft}
+                onCancelEdit={ledger.cancelEdit}
+                onSaveEdit={ledger.saveEdit}
+                onStartEdit={ledger.startEdit}
+                onDeleteTransaction={onDeleteTransaction}
+                onUpdateTransaction={onUpdateTransaction}
+              />
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -30,12 +30,12 @@ export function PendingAttachmentsBar({
       )}
 
       {attachError && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-200/80 bg-rose-50 px-3 py-1.5 text-[12px] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-danger-border bg-danger-soft px-3 py-1.5 text-caption text-danger">
           <span>{attachError}</span>
           <button
             type="button"
             onClick={onClearError}
-            className="shrink-0 text-[11px] font-medium hover:underline cursor-pointer"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-xl px-2.5 py-1 text-label font-medium text-muted transition hover:underline cursor-pointer"
           >
             Tutup
           </button>

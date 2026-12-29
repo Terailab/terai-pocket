@@ -32,8 +32,8 @@ export function DonutChartBody({ data }: { data: CustomChartDatum[] }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] text-zinc-400">Total</span>
-          <span className="text-[13px] font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
+          <span className="text-caption text-muted">Total</span>
+          <span className="text-label font-bold text-ink tabular-nums">
             {formatShortRupiah(donutData.reduce((s, d) => s + d.value, 0))}
           </span>
         </div>
@@ -42,18 +42,18 @@ export function DonutChartBody({ data }: { data: CustomChartDatum[] }) {
         {donutData.map((d, idx) => (
           <div
             key={`${d.name}-${idx}`}
-            className="flex items-center justify-between gap-2 text-[11px]"
+            className="flex items-center justify-between gap-2 text-caption"
           >
             <span className="flex min-w-0 items-center gap-1.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: d.color }}
               />
-              <span className="truncate text-zinc-700 dark:text-zinc-300">
+              <span className="truncate text-ink">
                 {d.name}
               </span>
             </span>
-            <span className="shrink-0 font-medium text-zinc-800 tabular-nums dark:text-zinc-100">
+            <span className="shrink-0 font-medium text-ink tabular-nums">
               {formatShortRupiah(d.value)}
             </span>
           </div>

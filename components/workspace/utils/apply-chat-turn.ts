@@ -24,15 +24,18 @@ export function applyChatTurn(params: {
   const draftIds: string[] = [];
   let nextTransactions: Transaction[] = [...prev.transactions];
   let nextCustomCharts: CustomChartConfig[] = [...(prev.customCharts ?? [])];
+  let nextMessages = prev.messages;
 
   if (
     parsedTurn.resolvesPendingDraft &&
     latestPendingDraft &&
     parsedTurn.transactions.length > 0
   ) {
+    const resolvedId = latestPendingDraft.id;
     const updated = parsedTurn.transactions[0];
+    createdIds.push(resolvedId);
     nextTransactions = nextTransactions.map((tx) =>
-      tx.id === latestPendingDraft.id
+      tx.id === resolvedId
         ? {
             ...tx,
             ...updated,
@@ -40,6 +43,24 @@ export function applyChatTurn(params: {
           }
         : tx,
     );
+    nextMessages = nextMessages.map((msg) => {
+      if (!msg.draftTransactionIds?.includes(resolvedId)) return msg;
+      const remainingDrafts = msg.draftTransactionIds.filter(
+        (id) => id !== resolvedId,
+      );
+      const remainingUndo = msg.undoTransactionIds?.filter(
+        (id) => id !== resolvedId,
+      );
+      return {
+        ...msg,
+        draftTransactionIds:
+          remainingDrafts.length > 0 ? remainingDrafts : undefined,
+        undoTransactionIds:
+          remainingUndo && remainingUndo.length > 0
+            ? remainingUndo
+            : undefined,
+      };
+    });
   } else if (parsedTurn.transactions.length > 0) {
     const newRows = createTransactionsFromDrafts({
       drafts: parsedTurn.transactions,
@@ -81,6 +102,6 @@ export function applyChatTurn(params: {
     ...prev,
     transactions: nextTransactions,
     customCharts: nextCustomCharts,
-    messages: [...prev.messages, assistantMsg],
+    messages: [...nextMessages, assistantMsg],
   };
 }

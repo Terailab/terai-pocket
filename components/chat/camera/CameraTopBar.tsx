@@ -22,29 +22,29 @@ export function CameraTopBar({
       <button
         type="button"
         onClick={onClose}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
         aria-label="Tutup kamera"
       >
-        <X className="h-4.5 w-4.5" />
+        <X className="h-4 w-4" />
       </button>
 
       <div className="text-center">
-        <p className="text-[14px] font-semibold leading-tight">Foto struk</p>
-        <p className="text-[11px] text-white/60">Mode prototype</p>
+        <p className="text-body font-semibold leading-tight">Foto struk</p>
+        <p className="text-caption text-white/75">Pastikan teks terbaca jelas</p>
       </div>
 
       {!previewUrl && status === "ready" ? (
         <button
           type="button"
           onClick={onSwitchFacing}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
           aria-label="Ganti kamera"
           title="Ganti kamera"
         >
           <RefreshCw className="h-4 w-4" />
         </button>
       ) : (
-        <div className="h-9 w-9" />
+        <div className="h-11 w-11" />
       )}
     </div>
   );

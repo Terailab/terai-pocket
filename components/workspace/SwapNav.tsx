@@ -7,23 +7,23 @@ interface SwapNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   draftCount: number;
-  className: string;
+  className?: string;
 }
 
 export function SwapNav({
   activeTab,
   onSelectTab,
   draftCount,
-  className,
+  className = "",
 }: SwapNavProps) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className={`relative grid w-fit grid-cols-2 items-center rounded-full bg-zinc-200/70 p-0.5 dark:bg-zinc-800/80 ${className}`}
+      className={`relative grid w-fit grid-cols-2 items-center rounded-full bg-surface-muted p-0.5 ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-xs ring-1 ring-zinc-200/80 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#18181f] dark:ring-zinc-700/80 ${
+        className={`pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc(50%-2px)] rounded-full bg-surface shadow-card ring-1 ring-line transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           activeTab === "report" ? "translate-x-full" : "translate-x-0"
         }`}
       />
@@ -31,13 +31,13 @@ export function SwapNav({
         type="button"
         onClick={() => onSelectTab("chat")}
         aria-current={activeTab === "chat" ? "page" : undefined}
-        className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
+        className={`relative z-10 inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-label font-medium transition-colors cursor-pointer sm:gap-1.5 sm:px-5 ${
           activeTab === "chat"
-            ? "text-zinc-900 dark:text-zinc-100"
-            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+            ? "text-ink"
+            : "text-muted hover:text-ink"
         }`}
       >
-        <MessageCircle className="h-3.5 w-3.5" />
+        <MessageCircle className="h-4 w-4" />
         <span>Chat</span>
       </button>
 
@@ -45,17 +45,17 @@ export function SwapNav({
         type="button"
         onClick={() => onSelectTab("report")}
         aria-current={activeTab === "report" ? "page" : undefined}
-        className={`relative z-10 inline-flex min-h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1 text-[12px] font-medium transition-colors cursor-pointer sm:px-5 sm:text-[13px] ${
+        className={`relative z-10 inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-label font-medium transition-colors cursor-pointer sm:gap-1.5 sm:px-5 ${
           activeTab === "report"
-            ? "text-zinc-900 dark:text-zinc-100"
-            : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+            ? "text-ink"
+            : "text-muted hover:text-ink"
         }`}
       >
-        <FileText className="h-3.5 w-3.5" />
+        <FileText className="h-4 w-4" />
         <span>Laporan</span>
         {draftCount > 0 && (
           <span
-            className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-semibold text-white tabular-nums sm:h-4.5 sm:min-w-[18px] sm:text-[10px]"
+            className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning px-1 text-caption font-semibold text-background tabular-nums"
             title={`${draftCount} catatan perlu dicek`}
           >
             {draftCount}

@@ -1,11 +1,12 @@
-import type { ChatAttachment } from "@/lib/schema";
+import type { ChatAttachment, ChatMessage, Transaction } from "@/lib/schema";
 
 export interface PendingAttachment extends ChatAttachment {
   previewUrl?: string;
 }
 
 export interface ChatPanelProps {
-  messages: import("@/lib/schema").ChatMessage[];
+  messages: ChatMessage[];
+  transactions: Transaction[];
   attachmentPreviews: Record<string, string>;
   isSending: boolean;
   isOffline: boolean;

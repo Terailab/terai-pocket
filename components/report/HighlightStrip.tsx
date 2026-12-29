@@ -19,16 +19,16 @@ interface HighlightStripProps {
 
 export function HighlightStrip({ summary, insights }: HighlightStripProps) {
   return (
-    <div className="grid grid-cols-1 divide-y divide-zinc-100 overflow-hidden rounded-xl border border-zinc-200/90 bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#18181f]">
+    <div className="grid grid-cols-1 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
       <div className="p-3.5 sm:p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-          <Flame className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-caption font-medium text-muted">
+          <Flame className="h-3.5 w-3.5 text-subtle" />
           Pengeluaran terbesar
         </div>
-        <p className="mt-1.5 truncate text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+        <p className="mt-1.5 truncate text-body font-semibold text-ink">
           {insights.biggestExpense ? insights.biggestExpense.note : "Belum ada"}
         </p>
-        <p className="mt-0.5 text-[12px] text-zinc-500 tabular-nums dark:text-zinc-400">
+        <p className="mt-0.5 text-caption text-muted tabular-nums">
           {insights.biggestExpense
             ? `${formatRupiah(insights.biggestExpense.amount)} · ${formatDateId(insights.biggestExpense.occurredAt)}`
             : "—"}
@@ -36,14 +36,14 @@ export function HighlightStrip({ summary, insights }: HighlightStripProps) {
       </div>
 
       <div className="p-3.5 sm:p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-          <CalendarCheck2 className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-caption font-medium text-muted">
+          <CalendarCheck2 className="h-3.5 w-3.5 text-subtle" />
           Hari tanpa jajan
         </div>
-        <p className="mt-1.5 text-[14px] font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+        <p className="mt-1.5 text-body font-semibold text-ink tabular-nums">
           {insights.zeroSpendDays} dari {insights.activeDaysCount} hari
         </p>
-        <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 text-caption text-muted">
           {insights.zeroSpendDays >= 5
             ? "Mantap, konsisten banget!"
             : "Lumayan, terus pertahankan"}
@@ -51,11 +51,11 @@ export function HighlightStrip({ summary, insights }: HighlightStripProps) {
       </div>
 
       <div className="p-3.5 sm:p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-          <Repeat className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-caption font-medium text-muted">
+          <Repeat className="h-3.5 w-3.5 text-subtle" />
           Sering muncul
         </div>
-        <p className="mt-1.5 text-[13px] font-medium leading-snug text-zinc-800 dark:text-zinc-200">
+        <p className="mt-1.5 text-label font-medium leading-snug text-ink">
           {summary.recurringHints[0]
             ? summary.recurringHints[0]
             : "Belum ada yang berulang"}
@@ -63,22 +63,22 @@ export function HighlightStrip({ summary, insights }: HighlightStripProps) {
       </div>
 
       <div className="p-3.5 sm:p-4">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center gap-1.5 text-caption font-medium text-muted">
           {insights.savingsRatePercent !== null ? (
-            <PiggyBank className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+            <PiggyBank className="h-3.5 w-3.5 text-subtle" />
           ) : (
-            <Sparkles className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+            <Sparkles className="h-3.5 w-3.5 text-subtle" />
           )}
           {insights.savingsRatePercent !== null
             ? "Tersisa dari pemasukan"
             : "Tips cepat"}
         </div>
-        <p className="mt-1.5 text-[14px] font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+        <p className="mt-1.5 text-body font-semibold text-ink tabular-nums">
           {insights.savingsRatePercent !== null
             ? `${insights.savingsRatePercent}% tersimpan`
             : "Catat uang masuk"}
         </p>
-        <p className="mt-0.5 truncate text-[12px] text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 truncate text-caption text-muted">
           {summary.adviceTips[1] ??
             summary.adviceTips[0] ??
             "Tetap santai dan terukur"}

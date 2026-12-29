@@ -39,7 +39,7 @@ export function UserAttachmentImages({
                 source: att.source,
               })
             }
-            className="group relative overflow-hidden rounded-lg bg-white/10 text-left cursor-pointer"
+            className="group relative overflow-hidden rounded-xl bg-white/10 text-left cursor-pointer"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -48,7 +48,7 @@ export function UserAttachmentImages({
               className="max-h-48 w-full object-cover transition group-hover:opacity-95"
             />
             {att.source === "camera" && (
-              <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+              <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-caption font-medium text-white backdrop-blur-xs">
                 <Camera className="h-2.5 w-2.5" />
                 Kamera
               </span>

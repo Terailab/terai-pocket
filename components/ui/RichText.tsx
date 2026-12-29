@@ -13,7 +13,7 @@ export function RichText({ content }: { content: string }) {
     blocks.push(
       <ul
         key={`ul-${keyIdx}`}
-        className="my-1.5 space-y-1 pl-4 list-disc marker:text-brand-600 dark:marker:text-[#9f91ff]"
+        className="my-1.5 space-y-1 pl-4 list-disc marker:text-brand-600 dark:marker:text-brand-400"
       >
         {listItems.map((item, i) => (
           <li key={`li-${keyIdx}-${i}`} className="leading-relaxed">
@@ -49,7 +49,7 @@ export function RichText({ content }: { content: string }) {
   flushList(lines.length);
 
   return (
-    <div className="space-y-0.5 text-[14px] text-zinc-700 dark:text-zinc-300">
+    <div className="space-y-0.5 text-body text-ink">
       {blocks}
     </div>
   );

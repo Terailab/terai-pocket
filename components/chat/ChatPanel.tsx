@@ -18,6 +18,7 @@ import type { ChatPanelProps } from "./types";
 
 export function ChatPanel({
   messages,
+  transactions,
   attachmentPreviews,
   isSending,
   isOffline,
@@ -104,7 +105,7 @@ export function ChatPanel({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="relative flex h-full flex-col bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]"
+      className="relative flex h-full flex-col bg-background transition-colors duration-200"
     >
       <HiddenFileInputs
         fileInputRef={fileInputRef}
@@ -117,6 +118,7 @@ export function ChatPanel({
       <ChatTimeline
         timelineRef={timelineRef}
         messages={messages}
+        transactions={transactions}
         attachmentPreviews={attachmentPreviews}
         isSending={isSending}
         isOffline={isOffline}

@@ -36,8 +36,8 @@ export function OnboardingFooter({
             key={dotIndex}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               dotIndex === index
-                ? "w-5 bg-brand-600 dark:bg-[#8a7dff]"
-                : "w-1.5 bg-zinc-300 dark:bg-zinc-700"
+                ? "w-5 bg-brand-600 dark:bg-brand-400"
+                : "w-1.5 bg-line-strong"
             }`}
           />
         ))}
@@ -48,7 +48,7 @@ export function OnboardingFooter({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-[13px] font-medium text-zinc-600 transition hover:bg-zinc-200/60 hover:text-zinc-900 cursor-pointer dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-label font-medium text-muted transition hover:bg-surface-muted hover:text-ink cursor-pointer"
           >
             Kembali
           </button>
@@ -59,14 +59,14 @@ export function OnboardingFooter({
             type="button"
             onClick={onBack}
             disabled={index === 0}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-[13px] font-medium text-zinc-600 transition hover:bg-zinc-200/60 hover:text-zinc-900 disabled:pointer-events-none disabled:invisible cursor-pointer dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-label font-medium text-muted transition hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:invisible cursor-pointer"
           >
             Kembali
           </button>
           <button
             type="button"
             onClick={isLastReplayStep ? onClose : onNext}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 text-[13px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(66,42,248,0.55)] transition hover:bg-brand-700 active:scale-[0.99] cursor-pointer"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-5 text-label font-semibold text-white shadow-card transition hover:bg-brand-700 active:scale-[0.99] cursor-pointer"
           >
             {isLastReplayStep ? "Selesai" : "Lanjut"}
             {!isLastReplayStep && <ArrowRight className="h-4 w-4" />}

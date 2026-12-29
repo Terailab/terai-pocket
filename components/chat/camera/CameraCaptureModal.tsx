@@ -38,7 +38,7 @@ export function CameraCaptureModal({
       aria-label="Kamera foto struk"
       className="fixed inset-0 z-50 flex flex-col bg-zinc-950/95 text-white sm:items-center sm:justify-center sm:p-4"
     >
-      <div className="flex h-full w-full flex-col overflow-hidden bg-zinc-950 sm:h-[min(640px,90dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-2xl">
+      <div className="flex h-full w-full flex-col overflow-hidden bg-zinc-950 sm:h-[min(640px,90dvh)] sm:max-w-md sm:rounded-2xl sm:border sm:border-white/10 sm:shadow-float">
         <CameraTopBar
           previewUrl={previewUrl}
           status={status}

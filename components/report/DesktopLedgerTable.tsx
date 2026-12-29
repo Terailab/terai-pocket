@@ -14,7 +14,7 @@ interface DesktopLedgerTableProps {
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onStartEdit: (tx: Transaction) => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (tx: Transaction) => void;
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
 }
 
@@ -31,53 +31,44 @@ export function DesktopLedgerTable({
 }: DesktopLedgerTableProps) {
   return (
     <div className="hidden overflow-x-auto sm:block">
-      {filteredTransactions.length === 0 ? (
-        <div className="px-6 py-12 text-center text-[13px] text-zinc-400">
-          Belum ada catatan yang cocok dengan saringan ini.
-        </div>
-      ) : (
-        <table className="w-full text-left text-[13px]">
-          <thead className="border-b border-zinc-100 text-[11px] font-medium text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
-            <tr>
-              <th className="px-5 py-2.5">Catatan</th>
-              <th className="hidden sm:table-cell px-3 py-2.5">Cara bayar</th>
-              <th className="px-3 py-2.5 text-right">Jumlah</th>
-              <th className="px-4 py-2.5 text-right w-24"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {filteredTransactions.map((tx) => {
-              const isEditing = editingId === tx.id && editDraft !== null;
-              if (isEditing && editDraft) {
-                return (
-                  <tr
-                    key={tx.id}
-                    className="bg-zinc-50/80 dark:bg-zinc-900/70"
-                  >
-                    <td colSpan={4} className="p-4">
-                      <TransactionEditFormDesktop
-                        editDraft={editDraft}
-                        setEditDraft={setEditDraft}
-                        onCancel={onCancelEdit}
-                        onSave={onSaveEdit}
-                      />
-                    </td>
-                  </tr>
-                );
-              }
+      <table className="w-full text-left text-label">
+        <thead className="border-b border-line text-caption font-medium text-subtle">
+          <tr>
+            <th className="px-5 py-2.5">Catatan</th>
+            <th className="hidden sm:table-cell px-3 py-2.5">Cara bayar</th>
+            <th className="px-3 py-2.5 text-right">Jumlah</th>
+            <th className="px-4 py-2.5 text-right w-40"></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {filteredTransactions.map((tx) => {
+            const isEditing = editingId === tx.id && editDraft !== null;
+            if (isEditing && editDraft) {
               return (
-                <DesktopTransactionItem
-                  key={tx.id}
-                  tx={tx}
-                  onStartEdit={onStartEdit}
-                  onDeleteTransaction={onDeleteTransaction}
-                  onUpdateTransaction={onUpdateTransaction}
-                />
+                <tr key={tx.id} className="bg-surface-muted">
+                  <td colSpan={4} className="p-4">
+                    <TransactionEditFormDesktop
+                      editDraft={editDraft}
+                      setEditDraft={setEditDraft}
+                      onCancel={onCancelEdit}
+                      onSave={onSaveEdit}
+                    />
+                  </td>
+                </tr>
               );
-            })}
-          </tbody>
-        </table>
-      )}
+            }
+            return (
+              <DesktopTransactionItem
+                key={tx.id}
+                tx={tx}
+                onStartEdit={onStartEdit}
+                onDeleteTransaction={onDeleteTransaction}
+                onUpdateTransaction={onUpdateTransaction}
+              />
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

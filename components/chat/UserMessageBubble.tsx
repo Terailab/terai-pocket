@@ -26,7 +26,7 @@ export function UserMessageBubble({
         />
       )}
       {msg.content && (
-        <p className="whitespace-pre-wrap text-[14px] leading-relaxed">
+        <p className="whitespace-pre-wrap text-body">
           {msg.content}
         </p>
       )}

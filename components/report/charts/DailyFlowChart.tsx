@@ -31,13 +31,13 @@ export function DailyFlowChart({ dailySeries }: { dailySeries: DailySeriesPoint[
           dataKey="label"
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+          tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
           tickFormatter={shortAxisTick}
-          tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+          tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
         />
         <Tooltip content={<FlowTooltip mode="daily" />} />
         <Bar

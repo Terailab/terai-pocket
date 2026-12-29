@@ -10,7 +10,7 @@ export function getPaceMeta(summary: SummarySnapshot): PaceMeta {
           summary.dailySafeSpend > 0
             ? `Aman · ${formatShortRupiah(summary.dailySafeSpend)}/hari`
             : "Aman",
-        pill: "bg-brand-50 text-brand-700 ring-brand-200/80 dark:bg-brand-600/20 dark:text-[#b4a9ff] dark:ring-brand-500/35",
+        pill: "bg-brand-soft text-brand-700 ring-brand-200/80 dark:text-brand-300 dark:ring-brand-500/40",
         dot: "bg-brand-500",
         bar: "bg-brand-500",
       };

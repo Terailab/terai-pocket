@@ -22,8 +22,8 @@ export function ChatLightbox({ lightbox, onClose }: ChatLightboxProps) {
     >
       <div className="flex items-center justify-between text-white">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-medium">{lightbox.name}</p>
-          <p className="text-[11px] text-white/65">
+          <p className="truncate text-label font-medium">{lightbox.name}</p>
+          <p className="text-caption text-white/75">
             {formatFileSize(lightbox.size)} ·{" "}
             {lightbox.source === "camera" ? "Foto kamera" : "File gambar"}
           </p>
@@ -32,9 +32,9 @@ export function ChatLightbox({ lightbox, onClose }: ChatLightboxProps) {
           type="button"
           onClick={onClose}
           aria-label="Tutup pratinjau"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
         >
-          <X className="h-4.5 w-4.5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
       <div

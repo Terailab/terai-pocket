@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { ReportDrawerTable } from "@/components/report/ReportDrawerTable";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useChatSender } from "./hooks/use-chat-sender";
 import { useOnlineStatus } from "./hooks/use-online-status";
 import { useSwipeTabs } from "./hooks/use-swipe-tabs";
@@ -40,6 +42,7 @@ export function PocketWorkspaceClient({
 
   const isOnline = useOnlineStatus();
   const isOffline = !isOnline;
+  const [isConfirmClearAllOpen, setIsConfirmClearAllOpen] = useState(false);
 
   const handleSend = useChatSender({
     setState,
@@ -73,7 +76,7 @@ export function PocketWorkspaceClient({
   } = useSwipeTabs(activeTab, setActiveTab);
 
   return (
-    <div className="flex h-dvh w-full flex-col bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]">
+    <div className="flex h-dvh w-full flex-col bg-background transition-colors duration-200">
       <WorkspaceTopChrome
         summary={summary}
         activeTab={activeTab}
@@ -83,7 +86,7 @@ export function PocketWorkspaceClient({
         onToggleTheme={handleToggleTheme}
         onOpenOnboarding={onOpenOnboarding}
         onResetDemo={actions.handleResetDemo}
-        onClearAll={actions.handleClearAll}
+        onClearAll={() => setIsConfirmClearAllOpen(true)}
       />
 
       <main
@@ -105,12 +108,15 @@ export function PocketWorkspaceClient({
           }}
         >
           <div
-            className="h-full w-1/2 shrink-0 overflow-hidden"
+            className={`h-full w-1/2 shrink-0 overflow-hidden ${
+              activeTab === "chat" ? "animate-pane-enter" : ""
+            }`}
             aria-hidden={activeTab !== "chat"}
             inert={activeTab !== "chat"}
           >
             <ChatPanel
               messages={state.messages}
+              transactions={state.transactions}
               attachmentPreviews={attachmentPreviews}
               isSending={isSending}
               isOffline={isOffline}
@@ -122,7 +128,9 @@ export function PocketWorkspaceClient({
           </div>
 
           <div
-            className="h-full w-1/2 shrink-0 overflow-hidden"
+            className={`h-full w-1/2 shrink-0 overflow-hidden ${
+              activeTab === "report" ? "animate-pane-enter" : ""
+            }`}
             aria-hidden={activeTab !== "report"}
             inert={activeTab !== "report"}
           >
@@ -141,10 +149,23 @@ export function PocketWorkspaceClient({
               onChangeCustomChartType={actions.handleChangeCustomChartType}
               onRemoveCustomChart={actions.handleRemoveCustomChart}
               onAskChatForChart={actions.handleAskChatForChart}
+              onOpenChat={() => setActiveTab("chat")}
             />
           </div>
         </div>
       </main>
+      <ConfirmDialog
+        open={isConfirmClearAllOpen}
+        title="Hapus semua data?"
+        description="Semua transaksi, pesan chat, dan chart akan dihapus."
+        confirmLabel="Hapus"
+        destructive
+        onConfirm={() => {
+          actions.handleClearAll();
+          setIsConfirmClearAllOpen(false);
+        }}
+        onCancel={() => setIsConfirmClearAllOpen(false)}
+      />
     </div>
   );
 }

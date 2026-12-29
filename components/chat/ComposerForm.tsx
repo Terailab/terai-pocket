@@ -44,7 +44,7 @@ export function ComposerForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative flex items-end gap-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 transition focus-within:border-brand-600 dark:border-zinc-800 dark:bg-[#18181f] dark:focus-within:border-brand-500"
+      className="relative flex items-end gap-1.5 rounded-xl border border-line bg-surface p-1.5 shadow-card transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15"
     >
       <div ref={attachMenuRef} data-no-swipe className="relative shrink-0">
         <button
@@ -54,10 +54,10 @@ export function ComposerForm({
           aria-label="Lampirkan file atau kamera"
           aria-expanded={attachMenuOpen}
           aria-haspopup="menu"
-          className={`flex h-10 w-10 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:opacity-40 sm:h-11 sm:w-11 ${
+          className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:opacity-40 ${
             attachMenuOpen
-              ? "bg-brand-50 text-brand-600 dark:bg-brand-600/20 dark:text-[#b4a9ff]"
-              : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+              ? "bg-brand-soft text-brand-600 dark:text-brand-400"
+              : "bg-surface-muted text-muted hover:bg-line hover:text-ink"
           }`}
         >
           <Plus
@@ -88,10 +88,11 @@ export function ComposerForm({
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={
-          isOffline ? "Chat AI butuh koneksi internet" : "Catat di sini..."
+          isOffline ? "Chat butuh koneksi internet" : "Catat transaksi..."
         }
+        aria-label="Tulis pesan"
         disabled={isOffline}
-        className="max-h-28 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-[14px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:px-3 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+        className="max-h-28 min-h-11 flex-1 resize-none bg-transparent px-2 py-2 text-base text-ink placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:px-3 sm:text-body"
       />
       <button
         type="button"
@@ -106,10 +107,10 @@ export function ComposerForm({
         }
         aria-label={isListening ? "Hentikan rekam suara" : "Mulai rekam suara"}
         aria-pressed={isListening}
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11 ${
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
           isListening
-            ? "bg-rose-500 text-white hover:bg-rose-600"
-            : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+            ? "bg-danger text-white hover:opacity-90"
+            : "bg-surface-muted text-muted hover:bg-line hover:text-ink"
         }`}
       >
         {isListening ? (
@@ -121,7 +122,7 @@ export function ComposerForm({
       <button
         type="submit"
         disabled={isOffline || (!input.trim() && pendingCount === 0) || isSending}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 active:scale-95 disabled:bg-zinc-200 disabled:text-zinc-400 cursor-pointer sm:h-11 sm:w-11 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-600"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition hover:bg-brand-700 active:scale-95 disabled:bg-surface-muted disabled:text-subtle cursor-pointer"
         aria-label="Kirim pesan"
       >
         <Send className="h-4.5 w-4.5" />

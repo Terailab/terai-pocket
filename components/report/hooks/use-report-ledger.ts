@@ -5,6 +5,7 @@ import type { Transaction } from "@/lib/schema";
 import type { EditDraftState, StatusFilter } from "../types";
 import { filterTransactions } from "../utils/filter-transactions";
 import { groupTransactions } from "../utils/group-transactions";
+import { useToast } from "@/components/toast/ToastContext";
 
 export function useReportLedger(params: {
   transactions: Transaction[];
@@ -12,6 +13,7 @@ export function useReportLedger(params: {
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
 }) {
   const { transactions, todayIso, onUpdateTransaction } = params;
+  const { showToast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -56,6 +58,16 @@ export function useReportLedger(params: {
   const cancelEdit = () => {
     setEditingId(null);
     setEditDraft(null);
+    showToast({ message: "Perubahan dibatalkan", tone: "info" });
+  };
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("all");
+    setStatusFilter("all");
+    setEditingId(null);
+    setEditDraft(null);
+    showToast({ message: "Saringan direset", tone: "info" });
   };
 
   const saveEdit = () => {
@@ -73,7 +85,9 @@ export function useReportLedger(params: {
       status: numericAmount > 0 ? editDraft.status : "draft",
       needsConfirmation: numericAmount <= 0 || editDraft.status === "draft",
     });
-    cancelEdit();
+    setEditingId(null);
+    setEditDraft(null);
+    showToast({ message: "Catatan diperbarui", tone: "success" });
   };
 
   return {
@@ -93,5 +107,6 @@ export function useReportLedger(params: {
     startEdit,
     cancelEdit,
     saveEdit,
+    resetFilters,
   };
 }

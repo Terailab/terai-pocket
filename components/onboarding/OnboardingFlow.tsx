@@ -67,8 +67,8 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
       }}
       className={`fixed inset-0 z-50 flex h-dvh w-full items-stretch justify-center overflow-hidden sm:items-center sm:p-4 ${
         isReplay
-          ? "bg-zinc-950/50 backdrop-blur-sm"
-          : "bg-[#f7f6f2] dark:bg-[#0f0f13]"
+          ? "bg-black/50 backdrop-blur-sm"
+          : "bg-background"
       }`}
     >
       <section
@@ -76,11 +76,11 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
         aria-modal="true"
         aria-label="Panduan singkat Terai Pocket"
         onKeyDown={handleKeyDown}
-        className="relative flex h-full w-full flex-col overflow-hidden bg-[#f7f6f2] outline-none dark:bg-[#0f0f13] sm:h-[min(660px,calc(100dvh-2rem))] sm:max-w-[420px] sm:rounded-[28px] sm:border sm:border-zinc-200 sm:shadow-2xl sm:dark:border-zinc-800"
+        className="relative flex h-full w-full flex-col overflow-hidden bg-background outline-none sm:h-[min(660px,calc(100dvh-2rem))] sm:max-w-[420px] sm:rounded-[28px] sm:border sm:border-line sm:shadow-float"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-brand-50/90 via-brand-50/30 to-transparent dark:from-brand-600/15 dark:via-brand-600/5"
+          className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-brand-soft/90 via-brand-soft/30 to-transparent"
         />
 
         <header
@@ -96,7 +96,7 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
               unoptimized
               className="h-[30px] w-[30px]"
             />
-            <span className="text-[14px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <span className="text-body font-semibold tracking-tight text-ink">
               Pockets
             </span>
           </div>
@@ -107,7 +107,7 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
               onClick={handleClose}
               autoFocus
               aria-label="Tutup panduan"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200/60 hover:text-zinc-900 cursor-pointer dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition hover:bg-surface-muted hover:text-ink cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -115,7 +115,7 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
             <button
               type="button"
               onClick={handleSkip}
-              className="inline-flex min-h-9 items-center rounded-full px-2.5 text-[12px] font-medium text-zinc-500 transition hover:bg-zinc-200/60 hover:text-zinc-900 cursor-pointer dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex min-h-11 items-center rounded-full px-2.5 text-caption font-medium text-muted transition hover:bg-surface-muted hover:text-ink cursor-pointer"
             >
               Lewati
             </button>

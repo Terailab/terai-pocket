@@ -30,14 +30,14 @@ export function LineChartBody({ data, isDual, accent }: LineChartBodyProps) {
             dataKey="name"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
             interval="preserveStartEnd"
           />
           <YAxis
             axisLine={false}
             tickLine={false}
             tickFormatter={shortTick}
-            tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
           />
           <Tooltip content={<ChartTooltip isDual={isDual} />} />
           {isDual && (

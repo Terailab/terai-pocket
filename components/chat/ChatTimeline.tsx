@@ -1,13 +1,16 @@
 "use client";
 
 import React from "react";
-import type { ChatMessage } from "@/lib/schema";
+import type { ChatMessage, Transaction } from "@/lib/schema";
 import { ChatMessageItem } from "./ChatMessageItem";
+import { ChatQuickStart } from "./ChatQuickStart";
+import { TypingIndicator } from "./TypingIndicator";
 import type { LightboxState } from "./types";
 
 interface ChatTimelineProps {
   timelineRef: React.RefObject<HTMLDivElement | null>;
   messages: ChatMessage[];
+  transactions: Transaction[];
   attachmentPreviews: Record<string, string>;
   isSending: boolean;
   isOffline: boolean;
@@ -21,6 +24,7 @@ interface ChatTimelineProps {
 export function ChatTimeline({
   timelineRef,
   messages,
+  transactions,
   attachmentPreviews,
   isSending,
   isOffline,
@@ -36,10 +40,18 @@ export function ChatTimeline({
       className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6"
     >
       <div className="mx-auto flex max-w-2xl flex-col gap-4 sm:gap-5">
+        {messages.length === 0 && !isSending && (
+          <ChatQuickStart
+            isOffline={isOffline}
+            onSelect={onSelectFollowUp}
+          />
+        )}
+
         {messages.map((msg) => (
           <ChatMessageItem
             key={msg.id}
             msg={msg}
+            transactions={transactions}
             attachmentPreviews={attachmentPreviews}
             isSending={isSending}
             isOffline={isOffline}
@@ -51,14 +63,7 @@ export function ChatTimeline({
           />
         ))}
 
-        {isSending && (
-          <div className="flex items-start">
-            <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-[13px] text-zinc-500 ring-1 ring-zinc-200/70 dark:bg-[#18181f] dark:text-zinc-400 dark:ring-zinc-800">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
-              Sedang mencatat...
-            </div>
-          </div>
-        )}
+        {isSending && <TypingIndicator />}
       </div>
     </div>
   );

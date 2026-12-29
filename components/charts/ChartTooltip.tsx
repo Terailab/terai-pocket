@@ -15,22 +15,22 @@ export function ChartTooltip({ active, payload, isDual }: ChartTooltipProps) {
   if (!active || !item) return null;
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white/95 px-3 py-2 text-[12px] shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-[#18181f]/95">
-      <p className="font-semibold text-zinc-900 dark:text-zinc-100">{item.name}</p>
+    <div className="rounded-xl border border-line bg-surface/95 px-3 py-2 text-caption shadow-float backdrop-blur">
+      <p className="font-semibold text-ink">{item.name}</p>
       {isDual ? (
         <div className="mt-1 space-y-0.5 tabular-nums">
-          <p className="text-brand-600 dark:text-[#9f91ff]">
+          <p className="text-brand-600 dark:text-brand-400">
             Masuk: <strong>{formatRupiah(item.secondaryValue ?? 0)}</strong>
           </p>
-          <p className="text-zinc-800 dark:text-zinc-200">
+          <p className="text-ink">
             Keluar: <strong>{formatRupiah(item.value)}</strong>
           </p>
         </div>
       ) : (
-        <p className="mt-0.5 font-semibold text-zinc-800 tabular-nums dark:text-zinc-200">
+        <p className="mt-0.5 font-semibold text-ink tabular-nums">
           {formatRupiah(item.value)}
           {item.count !== undefined && item.count > 0 && (
-            <span className="font-normal text-zinc-500 dark:text-zinc-400">
+            <span className="font-normal text-muted">
               {" "}
               · {item.count}×
             </span>

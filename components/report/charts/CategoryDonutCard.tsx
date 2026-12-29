@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { ChartEmptyState } from "@/components/charts/ChartEmptyState";
 import type { SummarySnapshot } from "@/lib/schema";
 import { formatShortRupiah } from "@/lib/finance";
 import { CATEGORY_COLORS } from "@/lib/report";
@@ -24,13 +25,13 @@ export function CategoryDonutCard({
   }));
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 md:col-span-3 dark:border-zinc-800 dark:bg-[#18181f]">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5 md:col-span-3">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-body font-semibold tracking-tight text-ink">
             Uangnya pergi ke mana?
           </h2>
-          <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 text-caption text-muted">
             Klik kategori untuk menyaring daftar di bawah
           </p>
         </div>
@@ -38,7 +39,7 @@ export function CategoryDonutCard({
           <button
             type="button"
             onClick={() => onSelectCategory("all")}
-            className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-200 cursor-pointer dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-label font-medium text-muted transition hover:bg-line hover:text-ink cursor-pointer"
           >
             Reset
           </button>
@@ -46,9 +47,11 @@ export function CategoryDonutCard({
       </div>
 
       {donutData.length === 0 ? (
-        <div className="flex h-[200px] items-center justify-center text-[13px] text-zinc-400">
-          Belum ada uang keluar bulan ini.
-        </div>
+        <ChartEmptyState
+          className="mt-4 h-[200px]"
+          title="Belum ada uang keluar"
+          hint="Catat pengeluaran lewat Chat agar rincian kategori muncul di sini."
+        />
       ) : (
         <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
           <div className="relative h-[185px] w-[185px] shrink-0">
@@ -92,10 +95,10 @@ export function CategoryDonutCard({
             </ResponsiveContainer>
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[10px] font-medium text-zinc-400">
+              <span className="text-caption font-medium text-muted">
                 Total keluar
               </span>
-              <span className="mt-0.5 text-[15px] font-bold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-100">
+              <span className="mt-0.5 text-base font-bold tracking-tight text-ink tabular-nums">
                 {formatShortRupiah(summary.expense)}
               </span>
             </div>
@@ -112,10 +115,10 @@ export function CategoryDonutCard({
                   onClick={() =>
                     onSelectCategory(isActive ? "all" : item.category)
                   }
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-[12px] transition cursor-pointer ${
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-label transition cursor-pointer ${
                     isActive
-                      ? "bg-zinc-100 ring-1 ring-zinc-300 dark:bg-zinc-800 dark:ring-zinc-600"
-                      : "hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+                      ? "bg-surface-muted ring-1 ring-line-strong"
+                      : "hover:bg-surface-muted"
                   } ${isDimmed ? "opacity-45" : "opacity-100"}`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -123,12 +126,12 @@ export function CategoryDonutCard({
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="truncate font-medium text-zinc-700 dark:text-zinc-300">
+                    <span className="truncate font-medium text-ink">
                       {item.category}
                     </span>
                   </span>
-                  <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
-                    <strong className="font-semibold text-zinc-800 dark:text-zinc-100">
+                  <span className="shrink-0 tabular-nums text-muted">
+                    <strong className="font-semibold text-ink">
                       {formatShortRupiah(item.total)}
                     </strong>{" "}
                     · {item.sharePercent.toFixed(0)}%

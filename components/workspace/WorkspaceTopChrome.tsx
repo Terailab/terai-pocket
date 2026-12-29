@@ -3,7 +3,6 @@
 import type { SummarySnapshot } from "@/lib/schema";
 import { MiniSummaryCard } from "./MiniSummaryCard";
 import { OfflineBanner } from "./OfflineBanner";
-import { SwapNav } from "./SwapNav";
 import { TopHeader } from "./TopHeader";
 import { getPaceMeta } from "./pace-meta";
 import type { ActiveTab } from "./types";
@@ -34,7 +33,7 @@ export function WorkspaceTopChrome({
   const paceMeta = getPaceMeta(summary);
 
   return (
-    <div className="sticky top-0 z-30 border-b border-zinc-200/75 bg-[#f7f6f2]/95 backdrop-blur-md transition-colors duration-200 dark:border-zinc-800/90 dark:bg-[#0f0f13]/95">
+    <div className="sticky top-0 z-30 border-b border-line/80 bg-background/95 backdrop-blur-md transition-colors duration-200">
       <TopHeader
         summary={summary}
         activeTab={activeTab}
@@ -48,20 +47,13 @@ export function WorkspaceTopChrome({
 
       {isOffline && <OfflineBanner />}
 
-      <MiniSummaryCard
-        summary={summary}
-        paceMeta={paceMeta}
-        onOpenReport={() => onSelectTab("report")}
-      />
-
-      <div className="px-4 pb-2 pt-0.5 sm:hidden">
-        <SwapNav
-          activeTab={activeTab}
-          onSelectTab={onSelectTab}
-          draftCount={summary.draftCount}
-          className="mx-auto"
+      {activeTab === "chat" && (
+        <MiniSummaryCard
+          summary={summary}
+          paceMeta={paceMeta}
+          onOpenReport={() => onSelectTab("report")}
         />
-      </div>
+      )}
     </div>
   );
 }

@@ -36,21 +36,21 @@ export function ChartCard({
   );
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-[#18181f]">
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-[14px] font-semibold text-zinc-900 dark:text-zinc-100">
+            <h3 className="truncate text-body font-semibold text-ink">
               {chart.title}
             </h3>
             {chart.categoryFilter && (
-              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+              <span className="rounded-full bg-surface-muted px-2 py-0.5 text-caption font-medium text-muted">
                 {chart.categoryFilter}
               </span>
             )}
           </div>
           {chart.subtitle && (
-            <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-caption text-muted">
               {chart.subtitle}
             </p>
           )}
@@ -59,7 +59,7 @@ export function ChartCard({
         <button
           type="button"
           onClick={() => onRemoveChart(chart.id)}
-          className="rounded-lg p-1 text-zinc-400 transition hover:bg-rose-50 hover:text-rose-600 cursor-pointer dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-subtle transition hover:bg-danger-soft hover:text-danger cursor-pointer"
           title="Hapus chart"
           aria-label={`Hapus chart ${chart.title}`}
         >
@@ -84,18 +84,18 @@ function ChartTypeSwitcher({
   onChangeType: (id: string, nextType: CustomChartType) => void;
 }) {
   return (
-    <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 dark:border-zinc-800">
-      <span className="text-[11px] text-zinc-400 dark:text-zinc-500">Model grafik</span>
-      <div className="inline-flex rounded-full bg-zinc-100 p-0.5 dark:bg-zinc-800/80">
+    <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5">
+      <span className="text-caption text-subtle">Model grafik</span>
+      <div className="inline-flex rounded-full bg-surface-muted p-0.5">
         {CUSTOM_CHART_TYPES.map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => onChangeType(chart.id, t)}
-            className={`rounded-full px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+            className={`inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-caption font-medium transition cursor-pointer ${
               chart.chartType === t
-                ? "bg-white text-zinc-900 shadow-xs dark:bg-[#18181f] dark:text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-surface text-ink shadow-card"
+                : "text-muted hover:text-ink"
             }`}
           >
             {chartTypeLabel(t)}

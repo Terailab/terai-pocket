@@ -10,7 +10,7 @@ import { DraftBadge } from "./DraftBadge";
 interface MobileTransactionItemProps {
   tx: Transaction;
   onStartEdit: (tx: Transaction) => void;
-  onDeleteTransaction: (id: string) => void;
+  onDeleteTransaction: (tx: Transaction) => void;
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
 }
 
@@ -26,7 +26,7 @@ export function MobileTransactionItem({
 
   return (
     <div
-      className={`px-4 py-3 ${isDraft ? "bg-amber-50/35 dark:bg-amber-500/10" : ""}`}
+      className={`px-4 py-3 ${isDraft ? "bg-warning-soft/40" : ""}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -36,12 +36,12 @@ export function MobileTransactionItem({
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="truncate text-[14px] font-medium text-zinc-900 dark:text-zinc-100">
+              <span className="truncate text-body font-medium text-ink">
                 {tx.note}
               </span>
               {isDraft && <DraftBadge />}
             </div>
-            <p className="mt-0.5 text-[12px] text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-caption text-muted">
               {formatDateId(tx.occurredAt)} · {tx.category}
               {tx.paymentMethod !== "Tidak diketahui"
                 ? ` · ${tx.paymentMethod}`
@@ -51,12 +51,12 @@ export function MobileTransactionItem({
         </div>
 
         <span
-          className={`shrink-0 text-[14px] font-semibold tabular-nums ${
+          className={`shrink-0 text-body font-semibold tabular-nums ${
             tx.amount <= 0
-              ? "text-amber-700 font-medium dark:text-amber-300"
+              ? "text-warning font-medium"
               : isIncome
-                ? "text-brand-600 dark:text-[#9f91ff]"
-                : "text-zinc-900 dark:text-zinc-100"
+                ? "text-brand-600 dark:text-brand-400"
+                : "text-ink"
           }`}
         >
           {tx.amount <= 0
@@ -75,9 +75,9 @@ export function MobileTransactionItem({
                 needsConfirmation: false,
               })
             }
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[12px] font-medium text-brand-700 cursor-pointer dark:bg-brand-600/20 dark:text-[#b4a9ff]"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-brand-soft px-2.5 py-1 text-label font-medium text-brand-700 cursor-pointer dark:text-brand-300"
           >
-            <Check className="h-3.5 w-3.5" />
+            <Check className="h-4 w-4" />
             Konfirmasi
           </button>
         )}
@@ -85,17 +85,17 @@ export function MobileTransactionItem({
           type="button"
           onClick={() => onStartEdit(tx)}
           aria-label={`Ubah catatan ${tx.note}`}
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-50 px-2.5 text-[12px] text-zinc-600 ring-1 ring-zinc-200/70 cursor-pointer dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface-muted px-2.5 text-caption text-muted ring-1 ring-line cursor-pointer"
         >
-          <Pencil className="h-3.5 w-3.5" />
+          <Pencil className="h-4 w-4" />
         </button>
         <button
           type="button"
-          onClick={() => onDeleteTransaction(tx.id)}
+          onClick={() => onDeleteTransaction(tx)}
           aria-label={`Hapus catatan ${tx.note}`}
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-zinc-50 px-2.5 text-[12px] text-rose-600 ring-1 ring-zinc-200/70 cursor-pointer dark:bg-zinc-800 dark:text-rose-400 dark:ring-zinc-700"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface-muted px-2.5 text-caption text-danger ring-1 ring-line cursor-pointer"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="h-4 w-4" />
         </button>
       </div>
     </div>

@@ -56,7 +56,7 @@ export function ChatComposer({
   isVoiceSupported,
 }: ChatComposerProps) {
   return (
-    <div className="border-t border-zinc-200/70 bg-[#f7f6f2]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5 dark:border-zinc-800/80 dark:bg-[#0f0f13]/95 sm:dark:bg-transparent">
+    <div className="border-t border-line/70 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5">
       <div className="mx-auto max-w-2xl">
         <VoiceStatusBanner
           isListening={isListening}
@@ -91,7 +91,7 @@ export function ChatComposer({
           isListening={isListening}
         />
 
-        <p className="mt-2 hidden text-center text-[11px] text-zinc-500 sm:block dark:text-zinc-500">
+        <p className="mt-2 hidden text-center text-caption text-muted sm:block">
           Catatan tersimpan di perangkat ini · Hanya untuk atur uang harian
         </p>
       </div>

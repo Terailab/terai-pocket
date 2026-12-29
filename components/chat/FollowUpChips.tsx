@@ -25,7 +25,7 @@ export function FollowUpChips({
           type="button"
           disabled={isSending || isOffline}
           onClick={() => onSelect(prompt)}
-          className="min-h-[36px] rounded-full bg-white px-3 py-1.5 text-[12px] text-zinc-700 ring-1 ring-zinc-200/80 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer dark:bg-[#18181f] dark:text-zinc-300 dark:ring-zinc-800 dark:hover:bg-brand-600/20 dark:hover:text-[#b4a9ff] dark:hover:ring-brand-500/40"
+          className="min-h-11 rounded-full bg-surface px-3.5 py-2 text-label text-ink ring-1 ring-line transition hover:bg-brand-soft hover:text-brand-700 hover:ring-brand-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer dark:hover:text-brand-300 dark:hover:ring-brand-500/40"
         >
           {prompt}
         </button>

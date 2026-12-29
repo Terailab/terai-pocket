@@ -9,8 +9,8 @@ interface EmptyCustomChartsProps {
 
 export function EmptyCustomCharts({ onAskChatForChart }: EmptyCustomChartsProps) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-300/90 bg-white/70 p-4 dark:border-zinc-700 dark:bg-[#18181f]/70">
-      <p className="text-[12px] text-zinc-500 dark:text-zinc-400">
+    <div className="rounded-2xl border border-dashed border-line-strong bg-surface/70 p-4">
+      <p className="text-caption text-muted">
         Belum ada chart tambahan. Coba kirim salah satu contoh ini di Chat:
       </p>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -19,7 +19,7 @@ export function EmptyCustomCharts({ onAskChatForChart }: EmptyCustomChartsProps)
             key={idea}
             type="button"
             onClick={() => onAskChatForChart(idea)}
-            className="rounded-full bg-white px-3 py-1 text-[12px] text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 cursor-pointer dark:bg-zinc-800/80 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-brand-600/20 dark:hover:text-[#b4a9ff] dark:hover:ring-brand-500/40"
+            className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 py-1.5 text-caption text-ink ring-1 ring-line transition hover:bg-brand-soft hover:text-brand-700 hover:ring-brand-200 cursor-pointer dark:hover:text-brand-300 dark:hover:ring-brand-500/40"
           >
             + {idea}
           </button>
