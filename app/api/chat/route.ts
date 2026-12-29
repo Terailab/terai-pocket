@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { ChatRequestSchema } from "@/lib/schema";
-import { getProviderAvailability, processChatTurn } from "@/lib/llm-client";
+import { getProviderAvailability, processChatTurn } from "@/lib/llm";
 
 export async function GET() {
   const availability = getProviderAvailability();

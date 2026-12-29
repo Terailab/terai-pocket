@@ -1,0 +1,17 @@
+export const ADVICE_KEYWORDS = [
+  "saran",
+  "hemat",
+  "tips",
+  "gimana cara",
+  "bagaimana cara",
+  "mengurangi",
+  "pangkas",
+  "kontrol",
+  "bocor",
+  "cashflow",
+  "nabung",
+  "menabung",
+  "atur uang",
+  "kelola uang",
+  "rekomendasi",
+];

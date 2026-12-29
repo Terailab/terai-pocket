@@ -1,0 +1,97 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import type { Transaction } from "@/lib/schema";
+import type { EditDraftState, StatusFilter } from "../types";
+import { filterTransactions } from "../utils/filter-transactions";
+import { groupTransactions } from "../utils/group-transactions";
+
+export function useReportLedger(params: {
+  transactions: Transaction[];
+  todayIso: string;
+  onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
+}) {
+  const { transactions, todayIso, onUpdateTransaction } = params;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<EditDraftState | null>(null);
+  const tableSectionRef = useRef<HTMLDivElement | null>(null);
+
+  const filteredTransactions = useMemo(
+    () =>
+      filterTransactions(transactions, searchQuery, categoryFilter, statusFilter),
+    [transactions, searchQuery, categoryFilter, statusFilter],
+  );
+
+  const groupedTransactions = useMemo(
+    () => groupTransactions(filteredTransactions, todayIso),
+    [filteredTransactions, todayIso],
+  );
+
+  const handleSelectCategoryFromChart = (category: string) => {
+    setCategoryFilter(category);
+    if (category !== "all") {
+      tableSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  };
+
+  const startEdit = (tx: Transaction) => {
+    setEditingId(tx.id);
+    setEditDraft({
+      occurredAt: tx.occurredAt,
+      type: tx.type,
+      category: tx.category,
+      paymentMethod: tx.paymentMethod,
+      note: tx.note,
+      amount: String(tx.amount),
+      status: tx.status,
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditDraft(null);
+  };
+
+  const saveEdit = () => {
+    if (!editingId || !editDraft) return;
+    const numericAmount = Number(editDraft.amount.replace(/[^\d]/g, ""));
+    if (!Number.isFinite(numericAmount) || numericAmount < 0) return;
+
+    onUpdateTransaction(editingId, {
+      occurredAt: editDraft.occurredAt,
+      type: editDraft.type,
+      category: editDraft.category,
+      paymentMethod: editDraft.paymentMethod,
+      note: editDraft.note.trim() || "Catatan",
+      amount: numericAmount,
+      status: numericAmount > 0 ? editDraft.status : "draft",
+      needsConfirmation: numericAmount <= 0 || editDraft.status === "draft",
+    });
+    cancelEdit();
+  };
+
+  return {
+    searchQuery,
+    setSearchQuery,
+    categoryFilter,
+    setCategoryFilter,
+    statusFilter,
+    setStatusFilter,
+    editingId,
+    editDraft,
+    setEditDraft,
+    tableSectionRef,
+    filteredTransactions,
+    groupedTransactions,
+    handleSelectCategoryFromChart,
+    startEdit,
+    cancelEdit,
+    saveEdit,
+  };
+}

@@ -1,0 +1,66 @@
+import type { Transaction } from "@/lib/schema";
+import { daysAgoIso } from "./days-ago-iso";
+
+export function buildExtraDemoTransactions(
+  referenceDate: Date,
+  nowIso: string,
+): Transaction[] {
+  return [
+    {
+      id: "demo-11",
+      type: "expense",
+      amount: 54_000,
+      category: "Hiburan",
+      paymentMethod: "Debit",
+      note: "Langganan streaming",
+      occurredAt: daysAgoIso(referenceDate, 8),
+      confidence: 0.95,
+      needsConfirmation: false,
+      status: "confirmed",
+      sourceMessage: "netflix 54rb debit",
+      createdAt: nowIso,
+    },
+    {
+      id: "demo-12",
+      type: "expense",
+      amount: 65_000,
+      category: "Transportasi",
+      paymentMethod: "E-Wallet",
+      note: "Isi saldo kartu MRT",
+      occurredAt: daysAgoIso(referenceDate, 6),
+      confidence: 0.94,
+      needsConfirmation: false,
+      status: "confirmed",
+      sourceMessage: "topup mrt 65k gopay",
+      createdAt: nowIso,
+    },
+    {
+      id: "demo-13",
+      type: "expense",
+      amount: 145_000,
+      category: "Kesehatan",
+      paymentMethod: "QRIS",
+      note: "Vitamin & apotek",
+      occurredAt: daysAgoIso(referenceDate, 12),
+      confidence: 0.93,
+      needsConfirmation: false,
+      status: "confirmed",
+      sourceMessage: "vitamin apotek 145rb qris",
+      createdAt: nowIso,
+    },
+    {
+      id: "demo-10",
+      type: "expense",
+      amount: 0,
+      category: "Lainnya",
+      paymentMethod: "Tidak diketahui",
+      note: "Bayar parkir & cemilan",
+      occurredAt: daysAgoIso(referenceDate, 0),
+      confidence: 0.45,
+      needsConfirmation: true,
+      status: "draft",
+      sourceMessage: "bayar parkir & cemilan",
+      createdAt: nowIso,
+    },
+  ];
+}

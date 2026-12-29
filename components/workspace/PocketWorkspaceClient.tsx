@@ -1,0 +1,150 @@
+"use client";
+
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import { ReportDrawerTable } from "@/components/report/ReportDrawerTable";
+import { useChatSender } from "./hooks/use-chat-sender";
+import { useOnlineStatus } from "./hooks/use-online-status";
+import { useSwipeTabs } from "./hooks/use-swipe-tabs";
+import { useWorkspaceActions } from "./hooks/use-workspace-actions";
+import { useWorkspaceState } from "./hooks/use-workspace-state";
+import { WorkspaceTopChrome } from "./WorkspaceTopChrome";
+
+interface PocketWorkspaceClientProps {
+  onOpenOnboarding: () => void;
+}
+
+export function PocketWorkspaceClient({
+  onOpenOnboarding,
+}: PocketWorkspaceClientProps) {
+  const ws = useWorkspaceState();
+  const {
+    state,
+    setState,
+    attachmentPreviews,
+    setAttachmentPreviews,
+    todayIso,
+    selectedMonth,
+    setSelectedMonth,
+    activeTab,
+    setActiveTab,
+    isSending,
+    setIsSending,
+    isDark,
+    handleToggleTheme,
+    monthOptions,
+    monthTransactions,
+    activeManualBudget,
+    summary,
+    latestPendingDraft,
+  } = ws;
+
+  const isOnline = useOnlineStatus();
+  const isOffline = !isOnline;
+
+  const handleSend = useChatSender({
+    setState,
+    setAttachmentPreviews,
+    isSending,
+    setIsSending,
+    isOffline,
+    selectedMonth,
+    todayIso,
+    latestPendingDraft,
+    summary,
+  });
+
+  const actions = useWorkspaceActions({
+    setState,
+    setAttachmentPreviews,
+    selectedMonth,
+    todayIso,
+    setSelectedMonth,
+    setActiveTab,
+    handleSend,
+  });
+
+  const {
+    swipeContainerRef,
+    isDragging,
+    dragOffset,
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+  } = useSwipeTabs(activeTab, setActiveTab);
+
+  return (
+    <div className="flex h-dvh w-full flex-col bg-[#f7f6f2] transition-colors duration-200 dark:bg-[#0f0f13]">
+      <WorkspaceTopChrome
+        summary={summary}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        isDark={isDark}
+        isOffline={isOffline}
+        onToggleTheme={handleToggleTheme}
+        onOpenOnboarding={onOpenOnboarding}
+        onResetDemo={actions.handleResetDemo}
+        onClearAll={actions.handleClearAll}
+      />
+
+      <main
+        ref={swipeContainerRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+        className="min-h-0 flex-1 overflow-hidden touch-pan-y"
+      >
+        <div
+          className={`flex h-full w-[200%] will-change-transform ${
+            isDragging
+              ? "transition-none"
+              : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:duration-200"
+          }`}
+          style={{
+            transform: `translate3d(calc(${activeTab === "report" ? "-50%" : "0%"} + ${dragOffset}px), 0, 0)`,
+          }}
+        >
+          <div
+            className="h-full w-1/2 shrink-0 overflow-hidden"
+            aria-hidden={activeTab !== "chat"}
+            inert={activeTab !== "chat"}
+          >
+            <ChatPanel
+              messages={state.messages}
+              attachmentPreviews={attachmentPreviews}
+              isSending={isSending}
+              isOffline={isOffline}
+              onSend={handleSend}
+              onUndo={actions.handleUndo}
+              onUndoCharts={actions.handleUndoCharts}
+              onOpenReport={() => setActiveTab("report")}
+            />
+          </div>
+
+          <div
+            className="h-full w-1/2 shrink-0 overflow-hidden"
+            aria-hidden={activeTab !== "report"}
+            inert={activeTab !== "report"}
+          >
+            <ReportDrawerTable
+              transactions={monthTransactions}
+              customCharts={state.customCharts ?? []}
+              summary={summary}
+              todayIso={todayIso}
+              monthOptions={monthOptions}
+              selectedMonth={selectedMonth}
+              manualBudget={activeManualBudget}
+              onSelectMonth={setSelectedMonth}
+              onUpdateManualBudget={actions.handleUpdateManualBudget}
+              onUpdateTransaction={actions.handleUpdateTransaction}
+              onDeleteTransaction={actions.handleDeleteTransaction}
+              onChangeCustomChartType={actions.handleChangeCustomChartType}
+              onRemoveCustomChart={actions.handleRemoveCustomChart}
+              onAskChatForChart={actions.handleAskChatForChart}
+            />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

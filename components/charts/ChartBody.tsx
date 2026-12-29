@@ -1,0 +1,49 @@
+"use client";
+
+import React from "react";
+import type { CustomChartConfig } from "@/lib/schema";
+import type { CustomChartDatum } from "@/lib/charts";
+import { AreaChartBody } from "./AreaChartBody";
+import { BarChartBody } from "./BarChartBody";
+import { DonutChartBody } from "./DonutChartBody";
+import { LineChartBody } from "./LineChartBody";
+
+interface ChartBodyProps {
+  chart: CustomChartConfig;
+  data: CustomChartDatum[];
+}
+
+export function ChartBody({ chart, data }: ChartBodyProps) {
+  const nonZeroTotal = data.reduce(
+    (sum, item) => sum + item.value + (item.secondaryValue ?? 0),
+    0,
+  );
+  if (data.length === 0 || nonZeroTotal === 0) {
+    return (
+      <div className="flex h-[200px] items-center justify-center text-[12px] text-zinc-400">
+        Belum ada catatan yang cocok bulan ini.
+      </div>
+    );
+  }
+
+  const isDual = chart.metric === "income_vs_expense_daily";
+  const accent = chart.color ?? "#422AF8";
+
+  if (chart.chartType === "donut") {
+    return <DonutChartBody data={data} />;
+  }
+  if (chart.chartType === "line") {
+    return <LineChartBody data={data} isDual={isDual} accent={accent} />;
+  }
+  if (chart.chartType === "area") {
+    return (
+      <AreaChartBody
+        data={data}
+        isDual={isDual}
+        accent={accent}
+        chartId={chart.id}
+      />
+    );
+  }
+  return <BarChartBody data={data} isDual={isDual} accent={accent} />;
+}
