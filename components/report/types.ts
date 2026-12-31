@@ -23,6 +23,8 @@ export interface ReportDrawerTableProps {
   onDeleteTransaction: (tx: Transaction) => void;
   onChangeCustomChartType: (id: string, nextType: CustomChartType) => void;
   onRemoveCustomChart: (id: string) => void;
+  onMoveCustomChart: (id: string, direction: "up" | "down") => void;
+  onTogglePinCustomChart: (id: string) => void;
   onAskChatForChart: (prompt?: string) => void;
   onOpenChat: () => void;
 }

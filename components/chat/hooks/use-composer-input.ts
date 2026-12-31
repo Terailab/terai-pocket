@@ -40,5 +40,22 @@ export function useComposerInput() {
     });
   };
 
-  return { input, setInput, inputRef, handleVoiceResult, applyFollowUp };
+  const applyPrefill = useCallback((text: string) => {
+    setInput(text);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(text.length, text.length);
+    });
+  }, []);
+
+  return {
+    input,
+    setInput,
+    inputRef,
+    handleVoiceResult,
+    applyFollowUp,
+    applyPrefill,
+  };
 }

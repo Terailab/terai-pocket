@@ -1,7 +1,6 @@
 import type { Transaction } from "@/lib/schema";
-import { CATEGORY_COLORS } from "@/lib/report";
 import type { CustomChartDatum } from "./chart-types";
-import { DEFAULT_COLOR_PALETTE } from "./default-color-palette";
+import { lockedRankColor } from "./locked-palette";
 
 export function buildExpenseByCategoryData(
   scopedExpenses: Transaction[],
@@ -17,12 +16,11 @@ export function buildExpenseByCategoryData(
   return Array.from(map.entries())
     .sort((a, b) => b[1].total - a[1].total)
     .slice(0, limit ?? 8)
-    .map(([cat, data], i) => ({
-      name: cat,
+    .map(([category, data], i) => ({
+      name: category,
       value: data.total,
       count: data.count,
-      color:
-        CATEGORY_COLORS[cat as keyof typeof CATEGORY_COLORS] ??
-        DEFAULT_COLOR_PALETTE[i % DEFAULT_COLOR_PALETTE.length],
+      color: lockedRankColor(i),
+      filter: { kind: "category", value: category },
     }));
 }

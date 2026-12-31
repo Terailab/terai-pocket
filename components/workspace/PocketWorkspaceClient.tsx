@@ -29,6 +29,8 @@ export function PocketWorkspaceClient({
     setSelectedMonth,
     activeTab,
     setActiveTab,
+    chatPrefill,
+    setChatPrefill,
     isSending,
     setIsSending,
     isDark,
@@ -63,7 +65,7 @@ export function PocketWorkspaceClient({
     todayIso,
     setSelectedMonth,
     setActiveTab,
-    handleSend,
+    setChatPrefill,
   });
 
   const {
@@ -120,6 +122,8 @@ export function PocketWorkspaceClient({
               attachmentPreviews={attachmentPreviews}
               isSending={isSending}
               isOffline={isOffline}
+              prefillPrompt={chatPrefill}
+              onPrefillConsumed={() => setChatPrefill(null)}
               onSend={handleSend}
               onUndo={actions.handleUndo}
               onUndoCharts={actions.handleUndoCharts}
@@ -148,6 +152,8 @@ export function PocketWorkspaceClient({
               onDeleteTransaction={actions.handleDeleteTransaction}
               onChangeCustomChartType={actions.handleChangeCustomChartType}
               onRemoveCustomChart={actions.handleRemoveCustomChart}
+              onMoveCustomChart={actions.handleMoveCustomChart}
+              onTogglePinCustomChart={actions.handleTogglePinCustomChart}
               onAskChatForChart={actions.handleAskChatForChart}
               onOpenChat={() => setActiveTab("chat")}
             />

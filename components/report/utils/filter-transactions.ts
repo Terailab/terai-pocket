@@ -15,8 +15,15 @@ export function filterTransactions(
     if (categoryFilter !== "all" && tx.category !== categoryFilter) {
       return false;
     }
-    if (dateFilter !== "all" && tx.occurredAt !== dateFilter) {
-      return false;
+    if (dateFilter !== "all") {
+      if (dateFilter.includes("..")) {
+        const [startIso, endIso] = dateFilter.split("..");
+        if (tx.occurredAt < startIso || tx.occurredAt > endIso) {
+          return false;
+        }
+      } else if (tx.occurredAt !== dateFilter) {
+        return false;
+      }
     }
     if (paymentMethodFilter !== "all") {
       if (tx.type !== "expense") return false;

@@ -10,6 +10,8 @@ export interface ChatPanelProps {
   attachmentPreviews: Record<string, string>;
   isSending: boolean;
   isOffline: boolean;
+  prefillPrompt?: string | null;
+  onPrefillConsumed?: () => void;
   onSend: (message: string, attachments?: PendingAttachment[]) => void;
   onUndo: (messageId: string, transactionIds: string[]) => void;
   onUndoCharts: (messageId: string, chartIds: string[]) => void;

@@ -12,7 +12,6 @@ import {
   resetToDemoState,
 } from "@/lib/storage";
 import type { ActiveTab } from "../types";
-import type { HandleSend } from "./use-chat-sender";
 import { useToast } from "@/components/toast/ToastContext";
 
 interface UseWorkspaceActionsParams {
@@ -22,7 +21,7 @@ interface UseWorkspaceActionsParams {
   todayIso: string;
   setSelectedMonth: (monthKey: string) => void;
   setActiveTab: (tab: ActiveTab) => void;
-  handleSend: HandleSend;
+  setChatPrefill: (prompt: string | null) => void;
 }
 
 export function useWorkspaceActions({
@@ -32,7 +31,7 @@ export function useWorkspaceActions({
   todayIso,
   setSelectedMonth,
   setActiveTab,
-  handleSend,
+  setChatPrefill,
 }: UseWorkspaceActionsParams) {
   const { showToast } = useToast();
   const handleUndo = (messageId: string, transactionIds: string[]) => {
@@ -63,7 +62,7 @@ export function useWorkspaceActions({
     setState((prev) => ({
       ...prev,
       customCharts: (prev.customCharts ?? []).map((c) =>
-        c.id === id ? { ...c, chartType: nextType } : c,
+        c.id === id ? { ...c, type: nextType } : c,
       ),
     }));
   };
@@ -75,10 +74,43 @@ export function useWorkspaceActions({
     }));
   };
 
+  const handleMoveCustomChart = (id: string, direction: "up" | "down") => {
+    setState((prev) => {
+      const charts = [...(prev.customCharts ?? [])];
+      const index = charts.findIndex((c) => c.id === id);
+      const targetIndex = direction === "up" ? index - 1 : index + 1;
+      if (
+        index < 0 ||
+        targetIndex < 0 ||
+        targetIndex >= charts.length
+      ) {
+        return prev;
+      }
+      [charts[index], charts[targetIndex]] = [
+        charts[targetIndex],
+        charts[index],
+      ];
+      return { ...prev, customCharts: charts };
+    });
+  };
+
+  const handleTogglePinCustomChart = (id: string) => {
+    setState((prev) => {
+      const charts = prev.customCharts ?? [];
+      const target = charts.find((c) => c.id === id);
+      if (!target) return prev;
+      const nextPinned = !target.pinned;
+      const updated = charts
+        .map((c) => (c.id === id ? { ...c, pinned: nextPinned } : c))
+        .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+      return { ...prev, customCharts: updated };
+    });
+  };
+
   const handleAskChatForChart = (prompt?: string) => {
     setActiveTab("chat");
     if (prompt) {
-      void handleSend(prompt);
+      setChatPrefill(prompt);
     }
   };
 
@@ -149,6 +181,8 @@ export function useWorkspaceActions({
     handleUndoCharts,
     handleChangeCustomChartType,
     handleRemoveCustomChart,
+    handleMoveCustomChart,
+    handleTogglePinCustomChart,
     handleAskChatForChart,
     handleUpdateTransaction,
     handleDeleteTransaction,

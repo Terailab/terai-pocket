@@ -52,7 +52,7 @@ export function SwapNav({
         }`}
       >
         <FileText className="h-4 w-4" />
-        <span>Laporan</span>
+        <span>Report</span>
         {draftCount > 0 && (
           <span
             className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-caption font-semibold text-ink ring-1 ring-line tabular-nums"

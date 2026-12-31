@@ -22,6 +22,8 @@ export function ChatPanel({
   attachmentPreviews,
   isSending,
   isOffline,
+  prefillPrompt,
+  onPrefillConsumed,
   onSend,
   onUndo,
   onUndoCharts,
@@ -31,8 +33,14 @@ export function ChatPanel({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraFallbackInputRef = useRef<HTMLInputElement | null>(null);
 
-  const { input, setInput, inputRef, handleVoiceResult, applyFollowUp } =
-    useComposerInput();
+  const {
+    input,
+    setInput,
+    inputRef,
+    handleVoiceResult,
+    applyFollowUp,
+    applyPrefill,
+  } = useComposerInput();
   const {
     pendingAttachments,
     attachError,
@@ -67,6 +75,12 @@ export function ChatPanel({
       stopVoice();
     }
   }, [isOffline, isListening, setAttachMenuOpen, stopVoice]);
+
+  useEffect(() => {
+    if (!prefillPrompt) return;
+    applyPrefill(prefillPrompt);
+    onPrefillConsumed?.();
+  }, [prefillPrompt, applyPrefill, onPrefillConsumed]);
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();

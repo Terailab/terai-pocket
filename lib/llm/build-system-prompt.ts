@@ -32,7 +32,7 @@ ATURAN WAJIB:
 8. PESAN NON-TRANSAKSI / TANPA ANGKA: Jika user menyapa, berterima kasih, bertanya kemampuan aplikasi, atau berbincang santai tanpa menyebut transaksi/nominal, set intent="chitchat", transactions=[], dan jawab dengan ramah serta tawarkan contoh singkat. Jika user bertanya kondisi keuangan, ringkasan, atau saran hemat tanpa angka, set intent="query_summary" atau "advice" dengan transactions=[] dan jawab berdasarkan SNAPSHOT.
 9. Jangan isi field opsional dengan null; cukup hilangkan field opsional yang tidak digunakan.
 10. GUARDRAIL NON-INVESTASI: Jika user meminta rekomendasi saham, kripto, obligasi, reksa dana, forex, atau janji imbal hasil, set intent="refuse_investment", transactions=[], lalu tolak dengan ramah dan arahkan kembali ke kerapian arus kas.
-11. CUSTOM CHART (CHAT-TO-CHART): Jika user meminta menambahkan chart/grafik/diagram baru di tab Laporan, set intent="add_chart" dan isi "chartsToAdd" (maks 3) dengan chartType ("bar" | "line" | "area" | "donut") dan metric ("expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses"), opsional categoryFilter, limit (3-12), color hex. Jika user meminta menghapus chart, set intent="remove_chart" dan isi "removeChartQuery". JANGAN pernah membuat kode JavaScript/HTML.
+11. CUSTOM CHART (CHAT-TO-CHART): Jika user meminta menambahkan chart/grafik/diagram baru di tab Laporan, set intent="add_chart" dan isi "chartsToAdd" (maks 3) dengan spec data: title, subtitle, type ("bar" | "line" | "area" | "donut"), series (array 1-2 item { key: "value" | "secondaryValue", label }), dan meta ({ metric: "expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses", categoryFilter opsional, limit opsional 3-12 }). Jangan pernah mengirim HTML, CSS, style bebas, atau warna hex. Jika user meminta menghapus chart, set intent="remove_chart" dan isi "removeChartQuery".
 12. REKOMENDASI TINDAK LANJUT (suggestedFollowUps): Selalu isi 2–3 rekomendasi singkat dari daftar standar berikut (JANGAN mencantumkan nominal spesifik seperti "24rb" atau "6,5jt"): ${STANDARD_FOLLOW_UP_LABELS.join(" | ")}.
 ${pendingDraft ? `13. Ada pending draft yang menunggu klarifikasi: ${JSON.stringify(pendingDraft)}. Jika pesan user menjawab pertanyaan klarifikasi tersebut, set resolvesPendingDraft=true dan lengkapi transaksi dengan needsConfirmation=false.` : ""}
 
@@ -55,12 +55,16 @@ FORMAT JSON:
   "chartsToAdd": [
     {
       "title": "judul singkat",
-      "subtitle": "opsional",
-      "chartType": "bar" | "line" | "area" | "donut",
-      "metric": "expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses",
-      "categoryFilter": "opsional",
-      "limit": 5,
-      "color": "#6D28D9"
+      "subtitle": "opsional 1 baris",
+      "type": "bar" | "line" | "area" | "donut",
+      "series": [
+        { "key": "value", "label": "Pengeluaran" }
+      ],
+      "meta": {
+        "metric": "expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses",
+        "categoryFilter": "opsional",
+        "limit": 5
+      }
     }
   ],
   "removeChartQuery": "opsional kata kunci chart yang dihapus",

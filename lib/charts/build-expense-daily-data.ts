@@ -1,11 +1,11 @@
 import type { Transaction } from "@/lib/schema";
 import { getDaysInMonth, getMaxDayToShow } from "@/lib/finance";
 import type { CustomChartDatum } from "./chart-types";
+import { LOCKED_CHART_COLORS } from "./locked-palette";
 
 export function buildExpenseDailyData(
   scopedExpenses: Transaction[],
   monthKey: string,
-  primaryColor: string,
   referenceDateIso?: string,
 ): CustomChartDatum[] {
   const totalDays = getDaysInMonth(monthKey);
@@ -25,11 +25,13 @@ export function buildExpenseDailyData(
   const points: CustomChartDatum[] = [];
   for (let d = 1; d <= maxDay; d += 1) {
     const item = dayTotals.get(d);
+    const dd = String(d).padStart(2, "0");
     points.push({
       name: String(d),
       value: item?.total ?? 0,
       count: item?.count ?? 0,
-      color: primaryColor,
+      color: LOCKED_CHART_COLORS.periwinkle,
+      filter: { kind: "date", value: `${monthKey}-${dd}` },
     });
   }
   return points;

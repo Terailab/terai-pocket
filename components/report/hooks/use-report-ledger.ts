@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { isIncompleteExpense } from "@/lib/report";
+import type { CustomChartFilter } from "@/lib/charts";
 import type { Transaction } from "@/lib/schema";
 import type { EditDraftState, StatusFilter } from "../types";
 import { filterTransactions } from "../utils/filter-transactions";
@@ -113,6 +114,52 @@ export function useReportLedger(params: {
     setEditDraft(null);
   };
 
+  const handleSelectChartFilter = (filter: CustomChartFilter) => {
+    switch (filter.kind) {
+      case "category": {
+        const next =
+          categoryFilter === filter.value ? "all" : filter.value;
+        setCategoryFilter(next);
+        if (next !== "all") {
+          tableSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+        return;
+      }
+      case "payment":
+        handleSelectPaymentFromChart(filter.value);
+        return;
+      case "date":
+        handleSelectDateFromChart(filter.value);
+        return;
+      case "dateRange": {
+        const next = dateFilter === filter.value ? "all" : filter.value;
+        setDateFilter(next);
+        if (next !== "all") {
+          tableSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+        return;
+      }
+      case "search": {
+        const next =
+          searchQuery.trim() === filter.value.trim() ? "" : filter.value;
+        setSearchQuery(next);
+        if (next) {
+          tableSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+        return;
+      }
+    }
+  };
+
   const cancelEdit = () => {
     setEditingId(null);
     setEditDraft(null);
@@ -170,6 +217,7 @@ export function useReportLedger(params: {
     handleSelectCategoryFromChart,
     handleSelectDateFromChart,
     handleSelectPaymentFromChart,
+    handleSelectChartFilter,
     startEdit,
     cancelEdit,
     saveEdit,

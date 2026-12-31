@@ -23,6 +23,7 @@ export function useWorkspaceState() {
     getMonthKey(toIsoDate(new Date())),
   );
   const [activeTab, setActiveTab] = useState<ActiveTab>("chat");
+  const [chatPrefill, setChatPrefill] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const { theme, isDark, handleToggleTheme } = useThemeToggle();
 
@@ -81,6 +82,8 @@ export function useWorkspaceState() {
     setSelectedMonth,
     activeTab,
     setActiveTab,
+    chatPrefill,
+    setChatPrefill,
     isSending,
     setIsSending,
     theme,

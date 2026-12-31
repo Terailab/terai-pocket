@@ -10,7 +10,7 @@ export function removeChartsByQuery(
   }
   return charts.filter(
     (c) =>
-      !`${c.title} ${c.subtitle ?? ""} ${c.categoryFilter ?? ""} ${c.metric}`
+      !`${c.title} ${c.subtitle ?? ""} ${c.meta.categoryFilter ?? ""} ${c.meta.metric} ${c.series.map((s) => s.label).join(" ")}`
         .toLowerCase()
         .includes(query),
   );

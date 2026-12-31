@@ -1,6 +1,6 @@
 import type { CustomChartConfig } from "@/lib/schema";
 
-export function chartTypeLabel(type: CustomChartConfig["chartType"]): string {
+export function chartTypeLabel(type: CustomChartConfig["type"]): string {
   switch (type) {
     case "bar":
       return "Batang";

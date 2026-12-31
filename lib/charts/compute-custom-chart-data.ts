@@ -17,40 +17,33 @@ export function computeCustomChartData(
   const monthTxs = filterTransactionsByMonth(transactions, monthKey).filter(
     (tx) => tx.status === "confirmed" && tx.amount > 0,
   );
+  const { metric, categoryFilter, limit } = config.meta;
 
   const scopedExpenses = monthTxs.filter((tx) => {
     if (tx.type !== "expense") return false;
-    if (config.categoryFilter && tx.category !== config.categoryFilter) {
+    if (categoryFilter && tx.category !== categoryFilter) {
       return false;
     }
     return true;
   });
 
-  const primaryColor = config.color ?? "#6D28D9";
-
-  switch (config.metric) {
+  switch (metric) {
     case "expense_by_category":
-      return buildExpenseByCategoryData(scopedExpenses, config.limit);
+      return buildExpenseByCategoryData(scopedExpenses, limit);
     case "expense_by_payment":
-      return buildExpenseByPaymentData(scopedExpenses, config.limit);
+      return buildExpenseByPaymentData(scopedExpenses, limit);
     case "expense_daily":
-      return buildExpenseDailyData(
-        scopedExpenses,
-        monthKey,
-        primaryColor,
-        referenceDateIso,
-      );
+      return buildExpenseDailyData(scopedExpenses, monthKey, referenceDateIso);
     case "expense_weekly":
       return buildExpenseWeeklyData(scopedExpenses, monthKey);
     case "income_vs_expense_daily":
       return buildIncomeVsExpenseDailyData(
         monthTxs,
         monthKey,
-        primaryColor,
-        config.categoryFilter,
+        categoryFilter,
         referenceDateIso,
       );
     case "top_expenses":
-      return buildTopExpensesData(scopedExpenses, config.limit);
+      return buildTopExpensesData(scopedExpenses, limit);
   }
 }

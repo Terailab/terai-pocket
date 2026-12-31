@@ -6,6 +6,12 @@ import { formatDateId } from "@/lib/finance";
 import type { TransactionStatus } from "@/lib/schema";
 import type { StatusFilter } from "./types";
 
+function formatDateFilterLabel(dateFilter: string): string {
+  if (!dateFilter.includes("..")) return formatDateId(dateFilter);
+  const [startIso, endIso] = dateFilter.split("..");
+  return `${formatDateId(startIso)}–${formatDateId(endIso)}`;
+}
+
 interface LedgerHeaderProps {
   categoryFilter: string;
   onClearCategory: () => void;
@@ -57,11 +63,11 @@ export function LedgerHeader({
           <button
             type="button"
             onClick={onClearDate}
-            aria-label={`Hapus saringan tanggal ${formatDateId(dateFilter)}`}
-            title={`Hapus saringan tanggal ${formatDateId(dateFilter)}`}
+            aria-label={`Hapus saringan tanggal ${formatDateFilterLabel(dateFilter)}`}
+            title={`Hapus saringan tanggal ${formatDateFilterLabel(dateFilter)}`}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-caption font-medium text-background tabular-nums cursor-pointer"
           >
-            {formatDateId(dateFilter)}
+            {formatDateFilterLabel(dateFilter)}
             <X className="h-3 w-3" />
           </button>
         )}

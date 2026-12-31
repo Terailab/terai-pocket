@@ -3,6 +3,7 @@ import type {
   CustomChartDraft,
   TransactionCategory,
 } from "@/lib/schema";
+import { getDefaultChartSeries } from "@/lib/schema";
 import { FOLLOW_UP_TEMPLATES } from "@/lib/chat/follow-up-prompts";
 import type { ChartSpec } from "./resolve-chart-spec";
 
@@ -12,12 +13,14 @@ export function buildAddChartTurn(
 ): ChatTurn {
   const chart: CustomChartDraft = {
     title: spec.title,
-    subtitle: spec.subtitle,
-    chartType: spec.chartType,
-    metric: spec.metric,
-    ...(categoryFilter ? { categoryFilter } : {}),
-    ...(spec.limit ? { limit: spec.limit } : {}),
-    color: spec.color,
+    ...(spec.subtitle ? { subtitle: spec.subtitle } : {}),
+    type: spec.chartType,
+    series: getDefaultChartSeries(spec.metric),
+    meta: {
+      metric: spec.metric,
+      ...(categoryFilter ? { categoryFilter } : {}),
+      ...(spec.limit ? { limit: spec.limit } : {}),
+    },
   };
 
   const typeWord =

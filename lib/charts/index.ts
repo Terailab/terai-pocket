@@ -1,5 +1,6 @@
 export * from "./chart-types";
-export * from "./default-color-palette";
+export * from "./chart-filter";
+export * from "./locked-palette";
 export * from "./build-expense-by-category-data";
 export * from "./build-expense-by-payment-data";
 export * from "./build-expense-daily-data";

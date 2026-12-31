@@ -33,6 +33,8 @@ export function ReportDrawerTable({
   onDeleteTransaction,
   onChangeCustomChartType,
   onRemoveCustomChart,
+  onMoveCustomChart,
+  onTogglePinCustomChart,
   onAskChatForChart,
   onOpenChat,
 }: ReportDrawerTableProps) {
@@ -128,9 +130,18 @@ export function ReportDrawerTable({
                 transactions={transactions}
                 selectedMonth={selectedMonth}
                 todayIso={todayIso}
+                activeFilters={{
+                  category: ledger.categoryFilter,
+                  date: ledger.dateFilter,
+                  paymentMethod: ledger.paymentMethodFilter,
+                  search: ledger.searchQuery,
+                }}
                 onChangeType={onChangeCustomChartType}
                 onRemoveChart={onRemoveCustomChart}
+                onMoveChart={onMoveCustomChart}
+                onTogglePinChart={onTogglePinCustomChart}
                 onAskChatForChart={onAskChatForChart}
+                onSelectFilter={ledger.handleSelectChartFilter}
               />
 
               <HighlightStrip summary={summary} insights={insights} />

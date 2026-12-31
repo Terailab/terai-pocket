@@ -1,7 +1,7 @@
 import type { Transaction } from "@/lib/schema";
 import { getDaysInMonth } from "@/lib/finance";
 import type { CustomChartDatum } from "./chart-types";
-import { DEFAULT_COLOR_PALETTE } from "./default-color-palette";
+import { lockedRankColor } from "./locked-palette";
 
 export function buildExpenseWeeklyData(
   scopedExpenses: Transaction[],
@@ -24,12 +24,24 @@ export function buildExpenseWeeklyData(
     "Minggu 4",
     `Tgl 29–${totalDays}`,
   ];
+  const toIso = (day: number) =>
+    `${monthKey}-${String(day).padStart(2, "0")}`;
+
   return labels
-    .map((label, idx) => ({
-      name: label,
-      value: weeks[idx],
-      count: counts[idx],
-      color: DEFAULT_COLOR_PALETTE[idx % DEFAULT_COLOR_PALETTE.length],
-    }))
+    .map((label, idx) => {
+      const startDay = idx * 7 + 1;
+      const endDay = idx === 4 ? totalDays : Math.min(totalDays, (idx + 1) * 7);
+      return {
+        name: label,
+        value: weeks[idx],
+        count: counts[idx],
+        color: lockedRankColor(idx),
+        filter: {
+          kind: "dateRange" as const,
+          value: `${toIso(startDay)}..${toIso(endDay)}`,
+          label,
+        },
+      };
+    })
     .filter((_, idx) => idx < 4 || weeks[4] > 0);
 }
