@@ -44,7 +44,7 @@ export function LineChartBody({ data, isDual, accent }: LineChartBodyProps) {
             <Line
               type="monotone"
               dataKey="secondaryValue"
-              stroke="#422AF8"
+              stroke="#6D28D9"
               strokeWidth={2.5}
               dot={{ r: 2.5 }}
             />

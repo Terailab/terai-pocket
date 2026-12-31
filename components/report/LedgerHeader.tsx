@@ -2,12 +2,17 @@
 
 import React from "react";
 import { Search, X } from "lucide-react";
+import { formatDateId } from "@/lib/finance";
 import type { TransactionStatus } from "@/lib/schema";
 import type { StatusFilter } from "./types";
 
 interface LedgerHeaderProps {
   categoryFilter: string;
   onClearCategory: () => void;
+  dateFilter: string;
+  onClearDate: () => void;
+  paymentMethodFilter: string;
+  onClearPaymentMethod: () => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   statusFilter: StatusFilter;
@@ -20,6 +25,10 @@ interface LedgerHeaderProps {
 export function LedgerHeader({
   categoryFilter,
   onClearCategory,
+  dateFilter,
+  onClearDate,
+  paymentMethodFilter,
+  onClearPaymentMethod,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -41,6 +50,35 @@ export function LedgerHeader({
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-caption font-medium text-background cursor-pointer"
           >
             {categoryFilter}
+            <X className="h-3 w-3" />
+          </button>
+        )}
+        {dateFilter !== "all" && (
+          <button
+            type="button"
+            onClick={onClearDate}
+            aria-label={`Hapus saringan tanggal ${formatDateId(dateFilter)}`}
+            title={`Hapus saringan tanggal ${formatDateId(dateFilter)}`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-caption font-medium text-background tabular-nums cursor-pointer"
+          >
+            {formatDateId(dateFilter)}
+            <X className="h-3 w-3" />
+          </button>
+        )}
+        {paymentMethodFilter !== "all" && (
+          <button
+            type="button"
+            onClick={onClearPaymentMethod}
+            aria-label={`Hapus saringan cara bayar ${
+              paymentMethodFilter === "Tidak diketahui"
+                ? "Belum diisi"
+                : paymentMethodFilter
+            }`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-caption font-medium text-background cursor-pointer"
+          >
+            {paymentMethodFilter === "Tidak diketahui"
+              ? "Belum diisi"
+              : paymentMethodFilter}
             <X className="h-3 w-3" />
           </button>
         )}

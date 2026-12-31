@@ -1,5 +1,5 @@
 export const DEFAULT_COLOR_PALETTE = [
-  "#422AF8",
+  "#6D28D9",
   "#6366f1",
   "#f97316",
   "#0ea5e9",

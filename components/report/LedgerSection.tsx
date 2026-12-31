@@ -21,6 +21,10 @@ interface LedgerSectionProps {
   groupedTransactions: TransactionGroup[];
   categoryFilter: string;
   onClearCategory: () => void;
+  dateFilter: string;
+  onClearDate: () => void;
+  paymentMethodFilter: string;
+  onClearPaymentMethod: () => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
   statusFilter: StatusFilter;
@@ -44,6 +48,10 @@ export function LedgerSection({
   groupedTransactions,
   categoryFilter,
   onClearCategory,
+  dateFilter,
+  onClearDate,
+  paymentMethodFilter,
+  onClearPaymentMethod,
   searchQuery,
   onSearchChange,
   statusFilter,
@@ -66,6 +74,10 @@ export function LedgerSection({
       <LedgerHeader
         categoryFilter={categoryFilter}
         onClearCategory={onClearCategory}
+        dateFilter={dateFilter}
+        onClearDate={onClearDate}
+        paymentMethodFilter={paymentMethodFilter}
+        onClearPaymentMethod={onClearPaymentMethod}
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
         statusFilter={statusFilter}
@@ -81,6 +93,8 @@ export function LedgerSection({
           hasActiveFilters={
             searchQuery.trim() !== "" ||
             categoryFilter !== "all" ||
+            dateFilter !== "all" ||
+            paymentMethodFilter !== "all" ||
             statusFilter !== "all"
           }
           onResetFilters={onResetFilters}

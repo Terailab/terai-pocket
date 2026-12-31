@@ -1,3 +1,4 @@
+import { isIncompleteExpense } from "@/lib/report";
 import type { Transaction } from "@/lib/schema";
 import type { StatusFilter } from "../types";
 
@@ -6,11 +7,24 @@ export function filterTransactions(
   searchQuery: string,
   categoryFilter: string,
   statusFilter: StatusFilter,
+  dateFilter = "all",
+  paymentMethodFilter = "all",
 ): Transaction[] {
   const q = searchQuery.trim().toLowerCase();
   return transactions.filter((tx) => {
     if (categoryFilter !== "all" && tx.category !== categoryFilter) {
       return false;
+    }
+    if (dateFilter !== "all" && tx.occurredAt !== dateFilter) {
+      return false;
+    }
+    if (paymentMethodFilter !== "all") {
+      if (tx.type !== "expense") return false;
+      if (paymentMethodFilter === "Tidak diketahui") {
+        if (!isIncompleteExpense(tx)) return false;
+      } else if (tx.paymentMethod !== paymentMethodFilter) {
+        return false;
+      }
     }
     if (statusFilter !== "all" && tx.status !== statusFilter) {
       return false;

@@ -58,9 +58,9 @@ export function AreaChartBody({
             <Area
               type="monotone"
               dataKey="secondaryValue"
-              stroke="#422AF8"
+              stroke="#6D28D9"
               strokeWidth={2}
-              fill="#422AF8"
+              fill="#6D28D9"
               fillOpacity={0.12}
             />
           )}

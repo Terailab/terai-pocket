@@ -15,7 +15,7 @@ export function ChartTooltip({ active, payload, isDual }: ChartTooltipProps) {
   if (!active || !item) return null;
 
   return (
-    <div className="rounded-xl border border-line bg-surface/95 px-3 py-2 text-caption shadow-float backdrop-blur">
+    <div className="rounded-xl border border-line bg-surface px-3 py-2 text-caption shadow-float">
       <p className="font-semibold text-ink">{item.name}</p>
       {isDual ? (
         <div className="mt-1 space-y-0.5 tabular-nums">

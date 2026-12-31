@@ -5,6 +5,7 @@ import { buildReportInsights } from "@/lib/report";
 import { CustomChartGrid } from "@/components/charts/CustomChartGrid";
 import { ReportCharts } from "./charts/ReportCharts";
 import { BudgetEditor } from "./BudgetEditor";
+import { BudgetSummaryCard } from "./BudgetSummaryCard";
 import { DailySafeSpendCallout } from "./DailySafeSpendCallout";
 import { HeroSummaryCard } from "./HeroSummaryCard";
 import { HighlightStrip } from "./HighlightStrip";
@@ -63,24 +64,30 @@ export function ReportDrawerTable({
   return (
     <section className="h-full overflow-y-auto bg-background transition-colors duration-200">
       <div className="mx-auto max-w-5xl space-y-4 px-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:space-y-5 sm:px-6 sm:py-6">
-        <ReportHeader
-          summary={summary}
-          mood={mood}
-          selectedMonth={selectedMonth}
-          monthOptions={monthOptions}
-          canExport={transactions.length > 0}
-          onSelectMonth={onSelectMonth}
-          onExportCsv={handleExportCsv}
-        />
+        <div className="space-y-3 sm:space-y-4">
+          <ReportHeader
+            summary={summary}
+            mood={mood}
+            canExport={transactions.length > 0}
+            onExportCsv={handleExportCsv}
+          />
 
-        <HeroSummaryCard
-          summary={summary}
-          mood={mood}
-          insights={insights}
-          onOpenBudgetEditor={budget.openBudgetEditor}
-        />
+          <HeroSummaryCard
+            summary={summary}
+            insights={insights}
+            selectedMonth={selectedMonth}
+            monthOptions={monthOptions}
+            onSelectMonth={onSelectMonth}
+          />
+        </div>
 
-        <DailySafeSpendCallout summary={summary} />
+        <div className="grid grid-cols-2 gap-3">
+          <BudgetSummaryCard
+            summary={summary}
+            onOpenBudgetEditor={budget.openBudgetEditor}
+          />
+          <DailySafeSpendCallout summary={summary} />
+        </div>
 
         {budget.isEditingBudget && (
           <BudgetEditor
@@ -110,6 +117,10 @@ export function ReportDrawerTable({
                 insights={insights}
                 activeCategory={ledger.categoryFilter}
                 onSelectCategory={ledger.handleSelectCategoryFromChart}
+                activeDate={ledger.dateFilter}
+                onSelectDate={ledger.handleSelectDateFromChart}
+                activeMethod={ledger.paymentMethodFilter}
+                onSelectMethod={ledger.handleSelectPaymentFromChart}
               />
 
               <CustomChartGrid
@@ -132,6 +143,12 @@ export function ReportDrawerTable({
                 groupedTransactions={ledger.groupedTransactions}
                 categoryFilter={ledger.categoryFilter}
                 onClearCategory={() => ledger.setCategoryFilter("all")}
+                dateFilter={ledger.dateFilter}
+                onClearDate={() => ledger.setDateFilter("all")}
+                paymentMethodFilter={ledger.paymentMethodFilter}
+                onClearPaymentMethod={() =>
+                  ledger.setPaymentMethodFilter("all")
+                }
                 searchQuery={ledger.searchQuery}
                 onSearchChange={ledger.setSearchQuery}
                 statusFilter={ledger.statusFilter}

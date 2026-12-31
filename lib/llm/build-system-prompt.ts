@@ -60,7 +60,7 @@ FORMAT JSON:
       "metric": "expense_by_category" | "expense_by_payment" | "expense_daily" | "expense_weekly" | "income_vs_expense_daily" | "top_expenses",
       "categoryFilter": "opsional",
       "limit": 5,
-      "color": "#422AF8"
+      "color": "#6D28D9"
     }
   ],
   "removeChartQuery": "opsional kata kunci chart yang dihapus",

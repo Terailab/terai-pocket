@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { isIncompleteExpense } from "@/lib/report";
 import type { Transaction } from "@/lib/schema";
 import type { EditDraftState, StatusFilter } from "../types";
 import { filterTransactions } from "../utils/filter-transactions";
@@ -17,14 +18,30 @@ export function useReportLedger(params: {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [dateFilter, setDateFilter] = useState<string>("all");
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>("all");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<EditDraftState | null>(null);
   const tableSectionRef = useRef<HTMLDivElement | null>(null);
 
   const filteredTransactions = useMemo(
     () =>
-      filterTransactions(transactions, searchQuery, categoryFilter, statusFilter),
-    [transactions, searchQuery, categoryFilter, statusFilter],
+      filterTransactions(
+        transactions,
+        searchQuery,
+        categoryFilter,
+        statusFilter,
+        dateFilter,
+        paymentMethodFilter,
+      ),
+    [
+      transactions,
+      searchQuery,
+      categoryFilter,
+      statusFilter,
+      dateFilter,
+      paymentMethodFilter,
+    ],
   );
 
   const groupedTransactions = useMemo(
@@ -35,6 +52,17 @@ export function useReportLedger(params: {
   const handleSelectCategoryFromChart = (category: string) => {
     setCategoryFilter(category);
     if (category !== "all") {
+      tableSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  };
+
+  const handleSelectDateFromChart = (isoDate: string) => {
+    const nextDate = dateFilter === isoDate ? "all" : isoDate;
+    setDateFilter(nextDate);
+    if (nextDate !== "all") {
       tableSectionRef.current?.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
@@ -55,6 +83,36 @@ export function useReportLedger(params: {
     });
   };
 
+  const handleSelectPaymentFromChart = (method: string) => {
+    const nextMethod = paymentMethodFilter === method ? "all" : method;
+    setPaymentMethodFilter(nextMethod);
+    if (nextMethod === "all") {
+      setEditingId(null);
+      setEditDraft(null);
+      return;
+    }
+
+    tableSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+
+    if (nextMethod === "Tidak diketahui") {
+      setSearchQuery("");
+      setCategoryFilter("all");
+      setStatusFilter("all");
+      setDateFilter("all");
+      const firstIncomplete = transactions.find(isIncompleteExpense);
+      if (firstIncomplete) {
+        startEdit(firstIncomplete);
+        return;
+      }
+    }
+
+    setEditingId(null);
+    setEditDraft(null);
+  };
+
   const cancelEdit = () => {
     setEditingId(null);
     setEditDraft(null);
@@ -65,6 +123,8 @@ export function useReportLedger(params: {
     setSearchQuery("");
     setCategoryFilter("all");
     setStatusFilter("all");
+    setDateFilter("all");
+    setPaymentMethodFilter("all");
     setEditingId(null);
     setEditDraft(null);
     showToast({ message: "Saringan direset", tone: "info" });
@@ -97,6 +157,10 @@ export function useReportLedger(params: {
     setCategoryFilter,
     statusFilter,
     setStatusFilter,
+    dateFilter,
+    setDateFilter,
+    paymentMethodFilter,
+    setPaymentMethodFilter,
     editingId,
     editDraft,
     setEditDraft,
@@ -104,6 +168,8 @@ export function useReportLedger(params: {
     filteredTransactions,
     groupedTransactions,
     handleSelectCategoryFromChart,
+    handleSelectDateFromChart,
+    handleSelectPaymentFromChart,
     startEdit,
     cancelEdit,
     saveEdit,

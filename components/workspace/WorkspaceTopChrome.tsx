@@ -33,7 +33,7 @@ export function WorkspaceTopChrome({
   const paceMeta = getPaceMeta(summary);
 
   return (
-    <div className="sticky top-0 z-30 border-b border-line/80 bg-background/95 backdrop-blur-md transition-colors duration-200">
+    <div className="sticky top-0 z-30 border-b border-line bg-surface transition-colors duration-200">
       <TopHeader
         summary={summary}
         activeTab={activeTab}

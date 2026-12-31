@@ -39,7 +39,7 @@ export function PendingAttachmentItem({ att, onRemove }: PendingAttachmentItemPr
 
   return (
     <div className="flex h-16 max-w-[200px] shrink-0 items-center gap-2 rounded-xl border border-line bg-surface pl-2.5 pr-2 shadow-card">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-600 dark:text-brand-400">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-600 dark:text-foreground">
         <FileText className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">

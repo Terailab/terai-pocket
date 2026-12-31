@@ -10,13 +10,14 @@ interface FlowModeToggleProps {
 
 export function FlowModeToggle({ flowMode, onChange }: FlowModeToggleProps) {
   return (
-    <div className="inline-flex rounded-full bg-surface-muted p-0.5 ring-1 ring-line">
+    <div className="inline-grid h-11 grid-cols-2 rounded-full border border-line bg-surface p-0.5">
       <button
         type="button"
+        aria-pressed={flowMode === "cumulative"}
         onClick={() => onChange("cumulative")}
-        className={`inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-caption font-medium transition cursor-pointer ${
+        className={`inline-flex h-full items-center justify-center rounded-full px-3.5 text-caption font-medium transition-colors cursor-pointer ${
           flowMode === "cumulative"
-            ? "bg-surface text-ink shadow-card"
+            ? "bg-ink text-background"
             : "text-muted hover:text-ink"
         }`}
       >
@@ -24,10 +25,11 @@ export function FlowModeToggle({ flowMode, onChange }: FlowModeToggleProps) {
       </button>
       <button
         type="button"
+        aria-pressed={flowMode === "daily"}
         onClick={() => onChange("daily")}
-        className={`inline-flex min-h-11 items-center rounded-full px-3 py-1.5 text-caption font-medium transition cursor-pointer ${
+        className={`inline-flex h-full items-center justify-center rounded-full px-3.5 text-caption font-medium transition-colors cursor-pointer ${
           flowMode === "daily"
-            ? "bg-surface text-ink shadow-card"
+            ? "bg-ink text-background"
             : "text-muted hover:text-ink"
         }`}
       >

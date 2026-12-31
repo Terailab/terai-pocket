@@ -23,7 +23,7 @@ export function resolveChartSpec(
   let title = "Pengeluaran per kategori";
   let subtitle = "Ringkasan bulan berjalan";
   let limit: number | undefined;
-  let color = "#422AF8";
+  let color = "#6D28D9";
 
   const topMatch = lower.match(/\btop\s*(\d{1,2})\b/);
   if (
@@ -54,7 +54,7 @@ export function resolveChartSpec(
     metric = "income_vs_expense_daily";
     title = "Uang masuk vs keluar";
     subtitle = "Perbandingan harian bulan ini";
-    color = "#422AF8";
+    color = "#6D28D9";
   } else if (
     /\b(hari|harian|tanggal|per hari|tren)\b/.test(lower) ||
     categoryFilter
@@ -64,7 +64,7 @@ export function resolveChartSpec(
     subtitle = categoryFilter
       ? `Khusus kategori ${categoryFilter}`
       : "Pergerakan pengeluaran tiap tanggal";
-    color = "#422AF8";
+    color = "#6D28D9";
     if (!/\b(bar|batang|pie|donat)\b/.test(lower)) {
       chartType = "area";
     }

@@ -6,8 +6,8 @@ export function moodMeta(status: SummarySnapshot["paceStatus"]) {
       return {
         label: "Masih aman",
         message: "Belanjamu masih lebih santai dibanding tanggal hari ini.",
-        pill: "bg-brand-soft text-brand-700 ring-brand-200/80 dark:text-brand-300 dark:ring-brand-500/40",
-        dot: "bg-brand-500",
+        pill: "bg-summary-badge text-summary-badge-text ring-summary-badge-ring",
+        dot: "bg-muted",
         barColor: "bg-brand-500",
       };
     case "waspada":

@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import type { SummarySnapshot } from "@/lib/schema";
-import { formatShortRupiah } from "@/lib/finance";
+import { formatRupiah } from "@/lib/finance";
 import type { ReportInsights } from "@/lib/report";
 
 interface SummaryMetricsRowProps {
@@ -15,29 +16,45 @@ export function SummaryMetricsRow({
   insights,
 }: SummaryMetricsRowProps) {
   return (
-    <div className="mt-5 grid grid-cols-2 divide-x divide-line border-t border-line pt-4">
-      <div className="pr-3 sm:pr-4">
-        <span className="block text-caption font-medium text-muted">
-          Uang masuk
-        </span>
-        <p className="mt-1 truncate text-base font-semibold text-success tabular-nums sm:text-lg">
-          +{formatShortRupiah(summary.income)}
+    <div className="relative mt-5 grid grid-cols-2 border-t border-summary-divider pt-4">
+      <div className="min-w-0 pr-3">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-summary-income-bg text-summary-income-text"
+          >
+            <ArrowDownLeft className="h-3.5 w-3.5" strokeWidth={2.6} />
+          </span>
+          <span className="min-w-0 truncate text-caption font-semibold text-summary-hero-muted">
+            Uang masuk
+          </span>
+        </div>
+        <p className="mt-2 text-sm font-bold leading-tight tracking-tight text-summary-income-value tabular-nums sm:text-lg">
+          +{formatRupiah(summary.income)}
         </p>
-        <span className="block text-caption text-subtle">
+        <p className="mt-1 text-caption leading-snug text-summary-hero-muted">
           {insights.incomeCount} catatan
-        </span>
+        </p>
       </div>
 
-      <div className="pl-3 sm:pl-4">
-        <span className="block text-caption font-medium text-muted">
-          Uang keluar
-        </span>
-        <p className="mt-1 truncate text-base font-semibold text-ink tabular-nums sm:text-lg">
-          −{formatShortRupiah(summary.expense)}
+      <div className="min-w-0 border-l border-summary-divider pl-3 sm:pl-4">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-summary-expense-bg text-summary-expense-text"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.6} />
+          </span>
+          <span className="min-w-0 truncate text-caption font-semibold text-summary-hero-muted">
+            Uang keluar
+          </span>
+        </div>
+        <p className="mt-2 text-sm font-bold leading-tight tracking-tight text-summary-expense-value tabular-nums sm:text-lg">
+          −{formatRupiah(summary.expense)}
         </p>
-        <span className="block text-caption text-subtle tabular-nums">
-          ~{formatShortRupiah(insights.avgDailyExpense)}/hari
-        </span>
+        <p className="mt-1 text-caption leading-snug text-summary-hero-muted tabular-nums">
+          ~{formatRupiah(insights.avgDailyExpense)}/hari
+        </p>
       </div>
     </div>
   );

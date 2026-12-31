@@ -21,7 +21,7 @@ export function MiniSummaryCard({
         type="button"
         onClick={onOpenReport}
         aria-label="Lihat detail laporan"
-        className="mx-auto block w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-surface text-left shadow-card transition hover:border-brand-300 active:scale-[0.995] cursor-pointer"
+        className="mx-auto block w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-background text-left shadow-card transition hover:border-brand-300 active:scale-[0.995] cursor-pointer"
       >
         <div className="flex min-h-11 items-center justify-between gap-2 px-3 py-1.5 sm:gap-3 sm:px-4 sm:py-2.5">
           <div className="flex min-w-0 items-center gap-1.5 sm:block">

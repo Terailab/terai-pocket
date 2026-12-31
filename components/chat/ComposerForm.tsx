@@ -44,7 +44,7 @@ export function ComposerForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="relative flex items-end gap-1.5 rounded-xl border border-line bg-surface p-1.5 shadow-card transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/15"
+      className="relative flex items-end gap-1.5 rounded-xl border border-line bg-surface p-1.5 shadow-card transition"
     >
       <div ref={attachMenuRef} data-no-swipe className="relative shrink-0">
         <button
@@ -56,7 +56,7 @@ export function ComposerForm({
           aria-haspopup="menu"
           className={`flex h-11 w-11 items-center justify-center rounded-xl transition active:scale-95 cursor-pointer disabled:opacity-40 ${
             attachMenuOpen
-              ? "bg-brand-soft text-brand-600 dark:text-brand-400"
+              ? "bg-brand-soft text-brand-600 dark:text-foreground"
               : "bg-surface-muted text-muted hover:bg-line hover:text-ink"
           }`}
         >

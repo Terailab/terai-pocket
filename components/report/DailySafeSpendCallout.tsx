@@ -5,32 +5,6 @@ import { Wallet } from "lucide-react";
 import type { SummarySnapshot } from "@/lib/schema";
 import { formatRupiah } from "@/lib/finance";
 
-const TONES: Record<
-  SummarySnapshot["paceStatus"],
-  { wrap: string; icon: string; value: string }
-> = {
-  aman: {
-    wrap: "border-brand-200 bg-brand-soft/70 dark:border-brand-500/30 dark:bg-brand-soft/50",
-    icon: "bg-surface text-brand-600 dark:text-brand-400",
-    value: "text-ink",
-  },
-  waspada: {
-    wrap: "border-warning-border bg-warning-soft/70 dark:bg-warning-soft/60",
-    icon: "bg-surface text-warning",
-    value: "text-ink",
-  },
-  defisit: {
-    wrap: "border-danger-border bg-danger-soft/70 dark:bg-danger-soft/60",
-    icon: "bg-surface text-danger",
-    value: "text-danger",
-  },
-  belum_ada_anggaran: {
-    wrap: "border-line bg-surface",
-    icon: "bg-surface-muted text-muted",
-    value: "text-ink",
-  },
-};
-
 interface DailySafeSpendCalloutProps {
   summary: SummarySnapshot;
 }
@@ -38,7 +12,6 @@ interface DailySafeSpendCalloutProps {
 export function DailySafeSpendCallout({
   summary,
 }: DailySafeSpendCalloutProps) {
-  const tone = TONES[summary.paceStatus];
   const value =
     summary.paceStatus === "belum_ada_anggaran"
       ? "Belum diatur"
@@ -53,42 +26,44 @@ export function DailySafeSpendCallout({
   } else if (summary.remainingBudget === 0) {
     subtitle = "Anggaran bulan ini sudah terpakai habis.";
   } else {
-    subtitle = `Dihitung dari sisa ${formatRupiah(summary.remainingBudget)} untuk ${summary.daysLeftInMonth} hari tersisa.`;
+    subtitle = `Sisa ${formatRupiah(summary.remainingBudget)} untuk ${summary.daysLeftInMonth} hari tersisa.`;
   }
+
+  const isDeficit = summary.paceStatus === "defisit";
 
   return (
     <section
       aria-labelledby="daily-safe-spend-title"
-      className={`flex items-center gap-3 rounded-2xl border p-3.5 shadow-card sm:gap-4 sm:p-4 ${tone.wrap}`}
+      className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-summary-safe-border bg-summary-safe p-3.5 sm:p-5"
     >
-      <span
-        aria-hidden="true"
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone.icon}`}
+      <div className="flex items-center justify-between gap-1 sm:gap-2">
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-summary-safe-icon-bg text-summary-safe-icon-text sm:h-8 sm:w-8"
+        >
+          <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        </span>
+        <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-summary-safe-chip px-1.5 py-1 text-[10px] font-semibold leading-none text-summary-safe-chip-text tabular-nums sm:px-2 sm:text-caption">
+          Hari ke-{summary.daysElapsed}/{summary.totalDaysInMonth}
+        </span>
+      </div>
+
+      <h3
+        id="daily-safe-spend-title"
+        className="mt-3 whitespace-nowrap text-[clamp(8px,2.5vw,11px)] font-bold uppercase leading-none tracking-[0.03em] text-summary-safe-muted"
       >
-        <Wallet className="h-5 w-5" />
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <p
-          id="daily-safe-spend-title"
-          className="text-caption font-medium text-muted"
-        >
-          Jatah aman hari ini
-        </p>
-        <p
-          className={`mt-0.5 truncate text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl ${tone.value}`}
-        >
-          {value}
-        </p>
-        <p className="mt-1 text-caption leading-snug text-muted">{subtitle}</p>
-      </div>
-
-      <div className="hidden shrink-0 border-l border-line/70 pl-4 text-right sm:block">
-        <p className="text-caption font-medium text-muted">Hari ke-</p>
-        <p className="mt-0.5 text-body font-semibold text-ink tabular-nums">
-          {summary.daysElapsed}/{summary.totalDaysInMonth}
-        </p>
-      </div>
+        Jatah aman hari ini
+      </h3>
+      <p
+        className={`mt-2 text-2xl font-bold leading-none tracking-tight tabular-nums sm:text-[28px] ${
+          isDeficit ? "text-summary-safe-negative" : "text-summary-safe-text"
+        }`}
+      >
+        {value}
+      </p>
+      <p className="mt-2 text-caption leading-snug text-summary-safe-muted tabular-nums">
+        {subtitle}
+      </p>
     </section>
   );
 }

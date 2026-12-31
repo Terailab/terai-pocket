@@ -56,7 +56,7 @@ export function ChatComposer({
   isVoiceSupported,
 }: ChatComposerProps) {
   return (
-    <div className="border-t border-line/70 bg-background/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:bg-transparent sm:px-6 sm:pb-5">
+    <div className="border-t border-line bg-surface px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:border-t-0 sm:px-6 sm:pb-5">
       <div className="mx-auto max-w-2xl">
         <VoiceStatusBanner
           isListening={isListening}

@@ -6,6 +6,10 @@ export interface ReportChartsProps {
   insights: ReportInsights;
   activeCategory: string;
   onSelectCategory: (category: string) => void;
+  activeDate: string;
+  onSelectDate: (isoDate: string) => void;
+  activeMethod: string;
+  onSelectMethod: (method: string) => void;
 }
 
 export type FlowMode = "cumulative" | "daily";

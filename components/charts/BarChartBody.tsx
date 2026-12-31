@@ -43,7 +43,7 @@ export function BarChartBody({ data, isDual, accent }: BarChartBodyProps) {
           {isDual && (
             <Bar
               dataKey="secondaryValue"
-              fill="#422AF8"
+              fill="#6D28D9"
               radius={[5, 5, 0, 0]}
               maxBarSize={22}
             />

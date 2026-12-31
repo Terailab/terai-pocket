@@ -30,7 +30,7 @@ export function ChartBody({ chart, data }: ChartBodyProps) {
   }
 
   const isDual = chart.metric === "income_vs_expense_daily";
-  const accent = chart.color ?? "#422AF8";
+  const accent = chart.color ?? "#6D28D9";
 
   if (chart.chartType === "donut") {
     return <DonutChartBody data={data} />;

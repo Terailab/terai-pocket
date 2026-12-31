@@ -65,7 +65,7 @@ export function ChatMessageItem({
         <div
           className={`rounded-2xl px-3.5 py-2.5 shadow-card sm:px-4 sm:py-3 ${
             isUser
-              ? "rounded-br-md bg-brand-600 text-white"
+              ? "rounded-br-md bg-brand-600 text-white dark:border dark:border-line dark:bg-surface-muted dark:text-ink"
               : "rounded-bl-md border border-line bg-surface text-ink"
           }`}
         >

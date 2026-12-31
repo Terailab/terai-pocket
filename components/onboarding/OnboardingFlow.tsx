@@ -94,7 +94,8 @@ export function OnboardingFlow(props: OnboardingFlowProps) {
               width={30}
               height={30}
               unoptimized
-              className="h-[30px] w-[30px]"
+              data-app-logo
+              className="app-logo h-[30px] w-[30px]"
             />
             <span className="text-body font-semibold tracking-tight text-ink">
               Pockets

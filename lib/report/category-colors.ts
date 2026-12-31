@@ -8,6 +8,6 @@ export const CATEGORY_COLORS: Record<TransactionCategory, string> = {
   Hiburan: "#8b5cf6",
   Kesehatan: "#14b8a6",
   Pendidikan: "#eab308",
-  "Gaji & Bonus": "#422AF8",
+  "Gaji & Bonus": "#6D28D9",
   Lainnya: "#64748b",
 };

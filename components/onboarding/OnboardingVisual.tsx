@@ -8,9 +8,9 @@ export function OnboardingVisual({ id }: { id: OnboardingStepId }) {
         aria-hidden="true"
         className="relative mx-auto flex h-44 w-full max-w-[290px] items-center justify-center"
       >
-        <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-brand-600/20" />
+        <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-zinc-700/30" />
         <div className="relative w-full rounded-2xl border border-line bg-surface p-3 shadow-card">
-          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-3 py-2 text-caption font-medium text-white">
+          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand-600 px-3 py-2 text-caption font-medium text-white dark:bg-surface-muted dark:text-ink">
             kopi 24rb qris
           </div>
           <div className="mt-2 w-fit max-w-[92%] rounded-2xl rounded-bl-md bg-surface-muted px-3 py-2">
@@ -39,7 +39,7 @@ export function OnboardingVisual({ id }: { id: OnboardingStepId }) {
         aria-hidden="true"
         className="relative mx-auto flex h-44 w-full max-w-[290px] items-center justify-center"
       >
-        <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-brand-600/20" />
+        <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-zinc-700/30" />
         <div className="relative w-full rounded-2xl border border-line bg-surface p-3 shadow-card">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -65,7 +65,7 @@ export function OnboardingVisual({ id }: { id: OnboardingStepId }) {
                   className={`flex-1 rounded-t-md ${
                     barIndex === 5
                       ? "bg-brand-600"
-                      : "bg-brand-200 dark:bg-brand-500/30"
+                      : "bg-brand-200 dark:bg-zinc-600"
                   }`}
                   style={{ height: `${height * 0.34}px` }}
                 />
@@ -86,7 +86,7 @@ export function OnboardingVisual({ id }: { id: OnboardingStepId }) {
       aria-hidden="true"
       className="relative mx-auto flex h-44 w-full max-w-[290px] items-center justify-center"
     >
-      <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-brand-600/20" />
+      <div className="absolute h-32 w-32 rounded-full bg-brand-100/80 blur-2xl dark:bg-zinc-700/30" />
       <div className="relative flex w-full flex-col items-center">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-card">
           <ShieldCheck className="h-7 w-7" />

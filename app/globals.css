@@ -1,20 +1,21 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* appShellTheme */
 :root {
   color-scheme: light;
-  --background: #f7f6f2;
-  --foreground: #18181b;
-  --surface: #ffffff;
-  --surface-muted: #f3f2ee;
+  --background: #ffffff;
+  --foreground: #111111;
+  --surface: #f4f4f5;
+  --surface-muted: #e8e8ea;
   --border-hairline: #e4e4e7;
   --border-strong: #d4d4d8;
   --text-muted: #52525b;
-  --text-subtle: #6b6b76;
-  --brand-soft: #f1efff;
-  --brand-soft-strong: #e5e1ff;
-  --accent-primary: #422af8;
-  --focus-ring: #4c38f5;
+  --text-subtle: #71717a;
+  --brand-soft: #f5f3ff;
+  --brand-soft-strong: #ede9fe;
+  --accent-primary: #6d28d9;
+  --focus-ring: #6d28d9;
   --success: #047857;
   --success-soft: #ecfdf5;
   --success-border: #a7f3d0;
@@ -24,27 +25,30 @@
   --danger: #be123c;
   --danger-soft: #fff1f2;
   --danger-border: #fecdd3;
-  --chart-grid: #e7e5e0;
-  --chart-tick: #6b6b76;
-  --elevation-card: 0 1px 2px rgba(24, 24, 27, 0.04),
-    0 10px 28px -22px rgba(24, 24, 27, 0.28);
-  --elevation-float: 0 18px 42px -20px rgba(24, 24, 27, 0.38);
+  --summary-badge-bg: #f4f4f5;
+  --summary-badge-text: #111111;
+  --summary-badge-ring: #e4e4e7;
+  --chart-grid: #e4e4e7;
+  --chart-tick: #71717a;
+  --elevation-card: 0 1px 2px rgba(17, 17, 17, 0.04),
+    0 10px 28px -22px rgba(17, 17, 17, 0.28);
+  --elevation-float: 0 18px 42px -20px rgba(17, 17, 17, 0.38);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0f0f13;
-  --foreground: #f4f4f5;
-  --surface: #18181f;
-  --surface-muted: #121217;
-  --border-hairline: #27272f;
-  --border-strong: #3f3f46;
-  --text-muted: #b4b4be;
-  --text-subtle: #94949f;
-  --brand-soft: #1e1848;
-  --brand-soft-strong: #29205f;
-  --accent-primary: #422af8;
-  --focus-ring: #b4a9ff;
+  --background: #000000;
+  --foreground: #f5f5f5;
+  --surface: #121214;
+  --surface-muted: #18181b;
+  --border-hairline: #26262c;
+  --border-strong: #3a3a42;
+  --text-muted: #a1a1aa;
+  --text-subtle: #8a8a93;
+  --brand-soft: #18181b;
+  --brand-soft-strong: #26262c;
+  --accent-primary: #6d28d9;
+  --focus-ring: #a78bfa;
   --success: #34d399;
   --success-soft: #0e2a22;
   --success-border: #065f46;
@@ -54,14 +58,61 @@
   --danger: #fb7185;
   --danger-soft: #2c1218;
   --danger-border: #7f1d1d;
-  --chart-grid: #272732;
+  --summary-badge-bg: #121214;
+  --summary-badge-text: #f5f5f5;
+  --summary-badge-ring: #26262c;
+  --chart-grid: #26262c;
   --chart-tick: #a1a1aa;
   --elevation-card: 0 1px 2px rgba(0, 0, 0, 0.3),
     0 10px 28px -22px rgba(0, 0, 0, 0.65);
   --elevation-float: 0 18px 42px -20px rgba(0, 0, 0, 0.75);
 }
 
+/* financeLockedCards */
+:root {
+  --summary-hero-bg: #c5b4f5;
+  --summary-hero-border: #b29ef0;
+  --summary-hero-text: #111111;
+  --summary-hero-muted: #18181b;
+  --summary-hero-negative: #9f1239;
+  --summary-divider: rgba(17, 17, 17, 0.18);
+  --summary-accent: #f7b529;
+  --summary-pill-bg: #f7b529;
+  --summary-pill-text: #111111;
+  --summary-chip-bg: rgba(17, 17, 17, 0.08);
+  --summary-chip-text: #111111;
+  --summary-income-bg: #b8f3d0;
+  --summary-income-text: #065f46;
+  --summary-income-value: #111111;
+  --summary-expense-bg: #fbcfe8;
+  --summary-expense-text: #9f1239;
+  --summary-expense-value: #111111;
+  --summary-illustration-surface: #ffffff;
+  --summary-illustration-surface-alt: #b29ef0;
+  --summary-illustration-accent: #f7b529;
+  --summary-illustration-highlight: #f7b529;
+  --summary-budget-bg: #f9c35c;
+  --summary-budget-border: #e6ae45;
+  --summary-budget-text: #111111;
+  --summary-budget-muted: #18181b;
+  --summary-budget-track: rgba(30, 27, 75, 0.18);
+  --summary-budget-fill: #3730a3;
+  --summary-budget-negative: #9f1239;
+  --summary-budget-accent: #3730a3;
+  --summary-safe-bg: #94a8f8;
+  --summary-safe-border: #7d94f2;
+  --summary-safe-text: #111111;
+  --summary-safe-muted: #18181b;
+  --summary-safe-negative: #9f1239;
+  --summary-safe-chip-bg: #f472b6;
+  --summary-safe-chip-text: #111111;
+  --summary-safe-icon-bg: #f472b6;
+  --summary-safe-icon-text: #111111;
+  --summary-safe-accent: #f472b6;
+}
+
 @theme inline {
+  /* appShellTheme */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -82,16 +133,59 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-border: var(--danger-border);
-  --color-brand-50: #f1efff;
-  --color-brand-100: #e5e1ff;
-  --color-brand-200: #cbc3fe;
-  --color-brand-300: #aba0fc;
-  --color-brand-400: #9f91ff;
-  --color-brand-500: #422af8;
-  --color-brand-600: #422af8;
-  --color-brand-700: #3620d9;
-  --color-brand-800: #2c18b8;
-  --color-brand-900: #1f117d;
+  /* financeLockedCards */
+  --color-summary-hero: var(--summary-hero-bg);
+  --color-summary-hero-border: var(--summary-hero-border);
+  --color-summary-hero-text: var(--summary-hero-text);
+  --color-summary-hero-muted: var(--summary-hero-muted);
+  --color-summary-hero-negative: var(--summary-hero-negative);
+  --color-summary-divider: var(--summary-divider);
+  --color-summary-accent: var(--summary-accent);
+  --color-summary-pill: var(--summary-pill-bg);
+  --color-summary-pill-text: var(--summary-pill-text);
+  --color-summary-chip: var(--summary-chip-bg);
+  --color-summary-chip-text: var(--summary-chip-text);
+  --color-summary-income-bg: var(--summary-income-bg);
+  --color-summary-income-text: var(--summary-income-text);
+  --color-summary-income-value: var(--summary-income-value);
+  --color-summary-expense-bg: var(--summary-expense-bg);
+  --color-summary-expense-text: var(--summary-expense-text);
+  --color-summary-expense-value: var(--summary-expense-value);
+  --color-summary-illustration-surface: var(--summary-illustration-surface);
+  --color-summary-illustration-surface-alt: var(--summary-illustration-surface-alt);
+  --color-summary-illustration-accent: var(--summary-illustration-accent);
+  --color-summary-illustration-highlight: var(--summary-illustration-highlight);
+  --color-summary-budget: var(--summary-budget-bg);
+  --color-summary-budget-border: var(--summary-budget-border);
+  --color-summary-budget-text: var(--summary-budget-text);
+  --color-summary-budget-muted: var(--summary-budget-muted);
+  --color-summary-budget-track: var(--summary-budget-track);
+  --color-summary-budget-fill: var(--summary-budget-fill);
+  --color-summary-budget-negative: var(--summary-budget-negative);
+  --color-summary-budget-accent: var(--summary-budget-accent);
+  --color-summary-safe: var(--summary-safe-bg);
+  --color-summary-safe-border: var(--summary-safe-border);
+  --color-summary-safe-text: var(--summary-safe-text);
+  --color-summary-safe-muted: var(--summary-safe-muted);
+  --color-summary-safe-negative: var(--summary-safe-negative);
+  --color-summary-safe-chip: var(--summary-safe-chip-bg);
+  --color-summary-safe-chip-text: var(--summary-safe-chip-text);
+  --color-summary-safe-icon-bg: var(--summary-safe-icon-bg);
+  --color-summary-safe-icon-text: var(--summary-safe-icon-text);
+  --color-summary-safe-accent: var(--summary-safe-accent);
+  --color-summary-badge: var(--summary-badge-bg);
+  --color-summary-badge-text: var(--summary-badge-text);
+  --color-summary-badge-ring: var(--summary-badge-ring);
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #6d28d9;
+  --color-brand-600: #6d28d9;
+  --color-brand-700: #5b21b6;
+  --color-brand-800: #4c1d95;
+  --color-brand-900: #2e1065;
   --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system,
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -112,9 +206,11 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

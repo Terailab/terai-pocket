@@ -21,7 +21,7 @@ export function AttachMenu({ onOpenCamera, onPickFile }: AttachMenuProps) {
         onClick={onOpenCamera}
         className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-brand-soft cursor-pointer"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-600 dark:text-brand-400">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-600 dark:text-foreground">
           <Camera className="h-4.5 w-4.5" />
         </span>
         <span className="min-w-0">

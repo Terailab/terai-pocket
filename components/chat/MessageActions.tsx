@@ -33,7 +33,7 @@ export function MessageActions({
           <button
             type="button"
             onClick={onOpenReport}
-            className="inline-flex min-h-11 items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer dark:text-brand-400"
+            className="inline-flex min-h-11 items-center gap-1 font-medium text-brand-600 hover:underline cursor-pointer dark:text-foreground"
           >
             Lihat di Laporan
             <ArrowRight className="h-3 w-3" />

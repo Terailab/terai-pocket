@@ -26,7 +26,7 @@ export function computeCustomChartData(
     return true;
   });
 
-  const primaryColor = config.color ?? "#422AF8";
+  const primaryColor = config.color ?? "#6D28D9";
 
   switch (config.metric) {
     case "expense_by_category":

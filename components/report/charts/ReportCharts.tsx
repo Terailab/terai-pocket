@@ -11,6 +11,10 @@ export function ReportCharts({
   insights,
   activeCategory,
   onSelectCategory,
+  activeDate,
+  onSelectDate,
+  activeMethod,
+  onSelectMethod,
 }: ReportChartsProps) {
   const [flowMode, setFlowMode] = useState<FlowMode>("cumulative");
 
@@ -21,6 +25,8 @@ export function ReportCharts({
         insights={insights}
         flowMode={flowMode}
         onChangeFlowMode={setFlowMode}
+        activeDate={activeDate}
+        onSelectDate={onSelectDate}
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
@@ -29,7 +35,11 @@ export function ReportCharts({
           activeCategory={activeCategory}
           onSelectCategory={onSelectCategory}
         />
-        <PaymentBreakdownCard items={insights.paymentBreakdown} />
+        <PaymentBreakdownCard
+          items={insights.paymentBreakdown}
+          activeMethod={activeMethod}
+          onSelectMethod={onSelectMethod}
+        />
       </div>
     </div>
   );

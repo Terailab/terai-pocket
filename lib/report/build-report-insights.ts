@@ -6,6 +6,7 @@ import {
   getMonthKey,
   toIsoDate,
 } from "@/lib/finance";
+import { isIncompleteExpense } from "./incomplete-expense";
 import { PAYMENT_COLORS } from "./payment-colors";
 import type {
   DailySeriesPoint,
@@ -20,6 +21,11 @@ export function buildReportInsights(
 ): ReportInsights {
   const monthTxs = filterTransactionsByMonth(transactions, summary.monthKey);
   const confirmed = monthTxs.filter((tx) => tx.status === "confirmed");
+  const incompleteExpenses = monthTxs.filter(isIncompleteExpense);
+  const incompletePaymentTotal = incompleteExpenses.reduce(
+    (sum, tx) => (tx.status === "confirmed" ? sum + tx.amount : sum),
+    0,
+  );
   const totalDays = getDaysInMonth(summary.monthKey);
 
   const refIso = referenceDateIso ?? toIsoDate(new Date());
@@ -53,12 +59,14 @@ export function buildReportInsights(
         biggestExpense = tx;
       }
 
-      const prevPay = paymentMap.get(tx.paymentMethod);
-      if (prevPay) {
-        prevPay.total += tx.amount;
-        prevPay.count += 1;
-      } else {
-        paymentMap.set(tx.paymentMethod, { total: tx.amount, count: 1 });
+      if (!isIncompleteExpense(tx)) {
+        const prevPay = paymentMap.get(tx.paymentMethod);
+        if (prevPay) {
+          prevPay.total += tx.amount;
+          prevPay.count += 1;
+        } else {
+          paymentMap.set(tx.paymentMethod, { total: tx.amount, count: 1 });
+        }
       }
     }
   }
@@ -110,6 +118,19 @@ export function buildReportInsights(
       color: PAYMENT_COLORS[method] ?? "#64748b",
     }))
     .sort((a, b) => b.total - a.total);
+
+  if (incompleteExpenses.length > 0) {
+    paymentBreakdown.push({
+      method: "Tidak diketahui",
+      total: incompletePaymentTotal,
+      count: incompleteExpenses.length,
+      sharePercent:
+        summary.expense > 0
+          ? (incompletePaymentTotal / summary.expense) * 100
+          : 0,
+      color: PAYMENT_COLORS["Tidak diketahui"],
+    });
+  }
 
   const activeDaysCount = maxDayToShow;
   const avgDailyExpense =
